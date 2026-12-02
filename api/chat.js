@@ -4,6 +4,9 @@ const STOCKS = ['NVDA', 'AMD', 'AVGO', 'MU', 'INTC'];
 const DAILY_LIMIT = 10;
 const MODEL = 'gemini-3.6-flash';
 
+// מילים שמעידות שצריך מידע מעבר למחירים והכותרות
+const NEEDS_SEARCH = /למה|מה גרם|סיבה|סיבות|מה קרה|חדשות|מתי|לעומת|השוואה|היסטוריה|בשנה|החודש|השבוע|אתמול|היום|\b20\d\d\b/;
+
 function sbHeaders() {
   return {
     apikey: process.env.SUPABASE_SERVICE_KEY,
@@ -33,10 +36,7 @@ async function callGemini(body) {
         'Content-Type': 'application/json',
         'x-goog-api-key': process.env.GEMINI_API_KEY,
       },
-      body: JSON.stringify({
-        ...body,
-        tools: [{ google_search: {} }],
-      }),
+      body: JSON.stringify(body),
     });
     if (r.ok) return { ok: true, data: await r.json() };
     last = { status: r.status, text: await r.text() };
@@ -50,7 +50,7 @@ async function callGemini(body) {
 // מתרגם קוד שגיאה של גוגל להודעה ברורה בעברית
 function explainGeminiError(status, detail) {
   if (status === 429) {
-    return 'נגמרה המכסה של גוגל ל-Gemini להיום. נסה שוב מחר בבוקר, או פנה למנהל האתר.';
+    return 'נגמרה המכסה של גוגל ל-Gemini. נסה שוב מאוחר יותר, או פנה למנהל האתר.';
   }
   if (status === 503) {
     return 'שרתי גוגל עמוסים כרגע (תקלה זמנית בצד שלהם). נסה שוב בעוד כמה דקות.';
@@ -62,12 +62,38 @@ function explainGeminiError(status, detail) {
     return 'שם המודל של גוגל לא נמצא. צריך לעדכן את שם המודל בקוד.';
   }
   if (status === 400) {
-    return 'גוגל דחתה את הבקשה (שגיאה 400). כנראה שהגדרה בקוד לא נתמכת על ידי המודל.';
+    return 'גוגל דחתה את הבקשה (שגיאה 400).';
   }
   if (status === 0) {
     return 'לא הצלחתי להתחבר לגוגל. בדוק את החיבור או נסה שוב.';
   }
-  return `גוגל החזירה שגיאה לא צפויה (קוד ${status}). ${detail.slice(0, 150)}`;
+  return `גוגל החזירה שגיאה לא צפויה (קוד ${status}). ${String(detail).slice(0, 150)}`;
+}
+
+// חיפוש בגוגל דרך Google Custom Search (מכסה חינמית של 100 ביום)
+async function searchGoogle(query) {
+  const key = process.env.GOOGLE_SEARCH_KEY;
+  const cx = process.env.GOOGLE_SEARCH_CX;
+  if (!key || !cx) return { ok: false, items: [] };
+  try {
+    const url =
+      `https://www.googleapis.com/customsearch/v1?key=${key}&cx=${cx}` +
+      `&q=${encodeURIComponent(query)}&num=5&hl=he`;
+    const r = await fetch(url);
+    if (!r.ok) {
+      console.error('Search error', r.status, await r.text());
+      return { ok: false, items: [] };
+    }
+    const data = await r.json();
+    const items = (data.items || []).map((i) => ({
+      title: i.title,
+      snippet: i.snippet,
+      link: i.link,
+    }));
+    return { ok: true, items };
+  } catch {
+    return { ok: false, items: [] };
+  }
 }
 
 async function getNews(symbol) {
@@ -149,9 +175,9 @@ async function saveMessage(row) {
 
 const STOCK_SYSTEM =
   'אתה עוזר שמסביר מניות בעברית, בפשטות. ענה על סמך המידע שנשלח לך: מחיר נוכחי, ' +
-  'סיכום מחירים היסטוריים, וכותרות חדשות. ' +
-  'אם המידע שנשלח לא מספיק כדי לענות (למשל מחיר ביום מסוים, או סיבה לתנועה שלא מופיעה בכותרות), ' +
-  'השתמש בחיפוש ברשת כדי למצוא את התשובה, וציין בתשובה שהמידע הגיע מחיפוש ברשת. ' +
+  'סיכום מחירים היסטוריים, כותרות חדשות, ואם נשלחו תוצאות חיפוש ברשת. ' +
+  'אם נשלחו תוצאות חיפוש, השתמש בהן וציין בתשובה שהמידע הגיע מחיפוש ברשת. ' +
+  'אם המידע לא מספיק כדי לענות, כתוב בכנות שאין לך את המידע, ואל תמציא. ' +
   'אל תמציא מספרים או סיבות. אל תיתן המלצות קנייה או מכירה. ' +
   'כתוב טקסט רגיל בלבד: בלי כוכביות, בלי Markdown, בלי כותרות ובלי קישורים. ' +
   'להסברים עם כמה נקודות השתמש במספור פשוט (1. 2. 3.). ' +
@@ -159,8 +185,9 @@ const STOCK_SYSTEM =
 
 const GENERAL_SYSTEM =
   'אתה עוזר ידידותי שעונה בעברית, בפשטות, על כל נושא שהמשתמש שואל. ' +
-  'אם השאלה דורשת מידע עדכני, השתמש בחיפוש ברשת וציין שהמידע הגיע מחיפוש. ' +
-  'אל תמציא נתונים. אל תיתן המלצות קנייה או מכירה. ' +
+  'אם נשלחו תוצאות חיפוש ברשת, השתמש בהן וציין שהמידע הגיע מחיפוש ברשת. ' +
+  'אם אין לך מידע מספיק, כתוב בכנות, ואל תמציא נתונים. ' +
+  'אל תיתן המלצות קנייה או מכירה. ' +
   'כתוב טקסט רגיל בלבד: בלי כוכביות, בלי Markdown, בלי כותרות ובלי קישורים. ' +
   'להסברים עם כמה נקודות השתמש במספור פשוט (1. 2. 3.).';
 
@@ -194,7 +221,7 @@ export default async function handler(req, res) {
     const rows = await r.json();
     const used = rows[0]?.count ?? 0;
     if (used >= DAILY_LIMIT) {
-      return res.status(429).json({ error: `הגעת למגבלה היומית שלך (${DAILY_LIMIT} שאלות ביום).` });
+      return res.status(429).json({ error: `הגעת למגבלה היומית (${DAILY_LIMIT} שאלות ביום).` });
     }
   }
 
@@ -202,6 +229,7 @@ export default async function handler(req, res) {
 
   let system = GENERAL_SYSTEM;
   let context = `תאריך היום: ${isoDay(new Date())}\n\n`;
+  let searchQuery = null;
 
   if (!isGeneral) {
     const [news, summary] = await Promise.all([getNews(symbol), getPriceSummary(symbol)]);
@@ -215,6 +243,24 @@ export default async function handler(req, res) {
       `שינוי יומי: ${changePct ?? 'לא ידוע'}%\n\n` +
       `סיכום מחירים יומיים לשנה האחרונה:\n${summary || 'לא זמין כרגע'}\n\n` +
       `כותרות חדשות מ-30 הימים האחרונים:\n${newsText}\n\n`;
+
+    if (NEEDS_SEARCH.test(question) || news.length === 0 || !summary) {
+      searchQuery = `${symbol} ${question}`;
+    }
+  } else if (NEEDS_SEARCH.test(question)) {
+    searchQuery = question;
+  }
+
+  if (searchQuery) {
+    const search = await searchGoogle(searchQuery);
+    if (search.ok && search.items.length > 0) {
+      context +=
+        'תוצאות חיפוש ברשת:\n' +
+        search.items.map((i) => `- ${i.title}: ${i.snippet}`).join('\n') +
+        '\n\n';
+    } else {
+      context += 'חיפוש ברשת לא החזיר תוצאות זמינות.\n\n';
+    }
   }
 
   const result = await callGemini({
