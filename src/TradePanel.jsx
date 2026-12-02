@@ -3,7 +3,9 @@ import { supabase } from './lib/supabase';
 
 export default function TradePanel({ symbol, name, quote, userId, onClose, onTraded }) {
   const [side, setSide] = useState('buy');
+  const [mode, setMode] = useState('shares');
   const [shares, setShares] = useState(1);
+  const [amount, setAmount] = useState('');
   const [stop, setStop] = useState('');
   const [take, setTake] = useState('');
   const [cash, setCash] = useState(0);
@@ -14,7 +16,12 @@ export default function TradePanel({ symbol, name, quote, userId, onClose, onTra
   const [done, setDone] = useState(false);
 
   const price = quote?.price || 0;
-  const qty = Math.max(0, Number(shares) || 0);
+  const qty =
+    mode === 'shares'
+      ? Math.max(0, Number(shares) || 0)
+      : price > 0
+        ? Math.floor(((Number(amount) || 0) / price) * 10000) / 10000
+        : 0;
   const value = qty * price;
 
   useEffect(() => {
@@ -33,6 +40,7 @@ export default function TradePanel({ symbol, name, quote, userId, onClose, onTra
     const s = Number(stop) || null;
     const t = Number(take) || null;
     if (!price) return 'אין מחיר עדכני כרגע';
+    if (mode === 'amount' && (Number(amount) || 0) <= 0) return 'הזן סכום גדול מ-0';
     if (qty <= 0) return 'הכמות חייבת להיות גדולה מ-0';
     if (side === 'buy' && value > cash) return 'אין מספיק מזומן לעסקה הזו';
     if (side === 'sell' && qty > held) return 'אין לך מספיק מניות למכירה';
@@ -92,11 +100,31 @@ export default function TradePanel({ symbol, name, quote, userId, onClose, onTra
               <button className={side === 'sell' ? 'on-sell' : ''} onClick={() => setSide('sell')}>מכור</button>
             </div>
 
-            <div className="qty">
-              <button onClick={() => setShares(Math.max(1, qty - 1))}>−</button>
-              <input type="number" min="1" value={shares} onChange={(e) => setShares(e.target.value)} />
-              <button onClick={() => setShares(qty + 1)}>+</button>
+            <div className="seg">
+              <button className={mode === 'shares' ? 'on-mode' : ''} onClick={() => setMode('shares')}>לפי מניות</button>
+              <button className={mode === 'amount' ? 'on-mode' : ''} onClick={() => setMode('amount')}>לפי סכום ($)</button>
             </div>
+
+            {mode === 'shares' ? (
+              <div className="qty">
+                <button onClick={() => setShares(Math.max(1, qty - 1))}>−</button>
+                <input type="number" min="1" value={shares} onChange={(e) => setShares(e.target.value)} />
+                <button onClick={() => setShares(qty + 1)}>+</button>
+              </div>
+            ) : (
+              <label className="field">
+                סכום בדולרים
+                <input
+                  type="number"
+                  min="1"
+                  step="0.01"
+                  value={amount}
+                  placeholder="לדוגמה 1000"
+                  onChange={(e) => setAmount(e.target.value)}
+                />
+                <span className="note">≈ {qty} מניות במחיר הנוכחי</span>
+              </label>
+            )}
 
             <div className="info">
               <div><span>מחיר נוכחי</span><strong>${price.toFixed(2)}</strong></div>
@@ -135,7 +163,7 @@ export default function TradePanel({ symbol, name, quote, userId, onClose, onTra
             )}
 
             <p className="note">
-              סטופ-לוס וטייק-פרופיט נשמרים עם העסקה כיעדים. ביצוע אוטומטי שלהם יתווסף בשלב הבא.
+              סטופ-לוס וטייק-פרופיט נשמרים על ההחזקה. אפשר לערוך אותם בלחיצה על ההחזקה בלוח הבקרה.
             </p>
           </>
         )}

@@ -1,0 +1,48 @@
+/* ===== טבלת החזקות: גלילה נכונה בטלפון ===== */
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+.table tr.clickable {
+  cursor: pointer;
+}
+.table tr.clickable:hover td {
+  background: #111827;
+}
+@media (max-width: 700px) {
+  table.table {
+    display: table !important;
+    overflow: visible !important;
+    white-space: nowrap;
+  }
+}
+
+/* ===== גרף מאז הכניסה ===== */
+.pos-chart {
+  margin: 14px 0;
+  padding: 12px;
+  background: #0b0f14;
+  border: 1px solid #1f2733;
+  border-radius: 12px;
+}
+.pos-chart-head,
+.pos-chart-foot {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: #8a94a6;
+}
+.pos-chart-head strong {
+  font-size: 15px;
+}
+.pos-chart-foot {
+  margin-top: 6px;
+}
+
+/* ===== מתג מצב בחלון המסחר ===== */
+.on-mode {
+  background: #1e3a8a !important;
+  color: #fff !important;
+}

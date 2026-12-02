@@ -20,6 +20,7 @@ export default function App() {
   const [refreshKey, setRefreshKey] = useState(0);
   const [navHidden, setNavHidden] = useState(false);
   const loadedOnce = useRef(false);
+  const sellingRef = useRef(false);
 
   useEffect(() => {
     localStorage.setItem('tab', tab);
@@ -52,9 +53,8 @@ export default function App() {
     };
   }, []);
 
-  // הסתרה והצגה של התפריט העליון, בלי תלות באירועי גלילה שמשנים את הפריסה
+  // הסתרה והצגה של התפריט העליון
   useEffect(() => {
-    // דפים רגילים (לוח בקרה, שוק, מניה): לפי גלילה של הדף
     let lastY = window.scrollY;
     function onWindowScroll() {
       const y = window.scrollY;
@@ -64,7 +64,6 @@ export default function App() {
       lastY = y;
     }
 
-    // צ'אט: לפי תנועת אצבע או גלגלת בתוך רשימת ההודעות
     const isLog = (t) => !!(t && t.classList && t.classList.contains('chat-page-log'));
     let touchY = null;
 
@@ -129,6 +128,46 @@ export default function App() {
       clearInterval(id);
     };
   }, []);
+
+  // סטופ-לוס וטייק-פרופיט: בודק מול המחיר האחרון, ומוכר אם הגיעו ליעד
+  useEffect(() => {
+    if (!session || sellingRef.current) return;
+
+    async function check() {
+      sellingRef.current = true;
+      try {
+        const { data: hold } = await supabase
+          .from('holdings')
+          .select('symbol, shares, stop_loss, take_profit')
+          .eq('user_id', session.user.id)
+          .gt('shares', 0);
+
+        let sold = false;
+        for (const h of hold || []) {
+          const price = quotes[h.symbol]?.price;
+          if (!price) continue;
+          const hitStop = h.stop_loss != null && price <= Number(h.stop_loss);
+          const hitTake = h.take_profit != null && price >= Number(h.take_profit);
+          if (!hitStop && !hitTake) continue;
+
+          const { error: err } = await supabase.rpc('place_trade', {
+            p_symbol: h.symbol,
+            p_side: 'sell',
+            p_shares: Number(h.shares),
+            p_price: price,
+            p_stop: null,
+            p_take: null,
+          });
+          if (!err) sold = true;
+        }
+        if (sold) setRefreshKey((k) => k + 1);
+      } finally {
+        sellingRef.current = false;
+      }
+    }
+
+    check();
+  }, [quotes, session]);
 
   if (checking) return null;
   if (!session) return <Auth />;

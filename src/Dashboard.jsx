@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { supabase } from './lib/supabase';
 
 const START = 300000;
@@ -6,32 +6,187 @@ const START = 300000;
 const money = (n) =>
   `$${Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
+function PositionChart({ bars, avgPrice }) {
+  if (!bars || bars.length < 2) return <p className="note">אין מספיק נתונים לגרף</p>;
+
+  const W = 600;
+  const H = 220;
+  const P = 10;
+  const closes = bars.map((b) => Number(b.c));
+  const all = [...closes, avgPrice];
+  const min = Math.min(...all);
+  const max = Math.max(...all);
+  const span = max - min || 1;
+  const x = (i) => P + (i / (closes.length - 1)) * (W - 2 * P);
+  const y = (v) => P + (1 - (v - min) / span) * (H - 2 * P);
+  const points = closes.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+  const last = closes[closes.length - 1];
+  const pct = ((last - avgPrice) / avgPrice) * 100;
+  const color = last >= avgPrice ? '#22c55e' : '#ef4444';
+  const avgY = y(avgPrice).toFixed(1);
+
+  return (
+    <div className="pos-chart">
+      <div className="pos-chart-head">
+        <span>מאז הכניסה</span>
+        <strong className={pct >= 0 ? 'pos' : 'neg'}>
+          {pct >= 0 ? '+' : ''}
+          {pct.toFixed(2)}%
+        </strong>
+      </div>
+      <svg viewBox={`0 0 ${W} ${H}`} width="100%" height={H} preserveAspectRatio="none">
+        <line x1={P} x2={W - P} y1={avgY} y2={avgY} stroke="#8a94a6" strokeDasharray="6 6" strokeWidth="1.5" />
+        <polyline points={points} fill="none" stroke={color} strokeWidth="2.5" strokeLinejoin="round" />
+      </svg>
+      <div className="pos-chart-foot">
+        <span>מחיר כניסה: {money(avgPrice)}</span>
+        <span>מחיר נוכחי: {money(last)}</span>
+      </div>
+    </div>
+  );
+}
+
+function PositionModal({ row, onClose, onChanged }) {
+  const [stop, setStop] = useState(row.stop_loss ?? '');
+  const [take, setTake] = useState(row.take_profit ?? '');
+  const [bars, setBars] = useState([]);
+  const [chartReady, setChartReady] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const price = Number(row.price);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function load() {
+      const { data: t } = await supabase
+        .from('trades')
+        .select('created_at')
+        .eq('user_id', row.user_id)
+        .eq('symbol', row.symbol)
+        .eq('side', 'buy')
+        .order('created_at', { ascending: true })
+        .limit(1)
+        .maybeSingle();
+
+      const since = t ? new Date(t.created_at) : new Date(Date.now() - 30 * 86400000);
+      const days = Math.min(1825, Math.max(2, Math.ceil((Date.now() - since.getTime()) / 86400000) + 2));
+      const fromSec = Math.floor(since.getTime() / 1000) - 86400;
+
+      try {
+        const r = await fetch(`/api/candles?symbol=${row.symbol}&tf=1Day&days=${days}`);
+        const data = await r.json();
+        const filtered = Array.isArray(data) ? data.filter((b) => b.time >= fromSec) : [];
+        if (!cancelled) setBars(filtered);
+      } catch {
+        if (!cancelled) setBars([]);
+      } finally {
+        if (!cancelled) setChartReady(true);
+      }
+    }
+
+    load();
+    return () => {
+      cancelled = true;
+    };
+  }, [row.symbol, row.user_id]);
+
+  async function save() {
+    setError('');
+    const s = stop === '' ? null : Number(stop);
+    const t = take === '' ? null : Number(take);
+    if (s !== null && s >= price) {
+      setError('סטופ-לוס חייב להיות מתחת למחיר הנוכחי');
+      return;
+    }
+    if (t !== null && t <= price) {
+      setError('טייק-פרופיט חייב להיות מעל המחיר הנוכחי');
+      return;
+    }
+    setBusy(true);
+    const { error: err } = await supabase.rpc('set_holding_targets', {
+      p_symbol: row.symbol,
+      p_stop: s,
+      p_take: t,
+    });
+    setBusy(false);
+    if (err) {
+      setError(err.message);
+      return;
+    }
+    onChanged();
+  }
+
+  return (
+    <div className="overlay" onClick={onClose}>
+      <div className="trade-panel" onClick={(e) => e.stopPropagation()}>
+        <header>
+          <h3>{row.symbol}</h3>
+          <button className="back" onClick={onClose}>סגור</button>
+        </header>
+
+        <div className="info">
+          <div><span>כמות</span><strong>{Number(row.shares)}</strong></div>
+          <div><span>מחיר ממוצע</span><strong>{money(row.avg_price)}</strong></div>
+          <div><span>מחיר נוכחי</span><strong>{money(price)}</strong></div>
+          <div>
+            <span>רווח/הפסד</span>
+            <strong className={row.pnl >= 0 ? 'pos' : 'neg'}>
+              {row.pnl >= 0 ? '+' : ''}
+              {money(row.pnl)}
+            </strong>
+          </div>
+        </div>
+
+        {chartReady && <PositionChart bars={bars} avgPrice={Number(row.avg_price)} />}
+
+        <label className="field">
+          סטופ-לוס (ריק = בלי)
+          <input type="number" step="0.01" value={stop} onChange={(e) => setStop(e.target.value)} />
+        </label>
+        <label className="field">
+          טייק-פרופיט (ריק = בלי)
+          <input type="number" step="0.01" value={take} onChange={(e) => setTake(e.target.value)} />
+        </label>
+
+        {error && <p className="error">{error}</p>}
+
+        <button className="submit" onClick={save} disabled={busy}>
+          {busy ? 'שומר...' : 'שמור יעדים'}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export default function Dashboard({ quotes, userId }) {
   const [cash, setCash] = useState(null);
   const [holdings, setHoldings] = useState([]);
   const [loaded, setLoaded] = useState(false);
   const [err, setErr] = useState('');
+  const [editing, setEditing] = useState(null);
+
+  const load = useCallback(async () => {
+    const { data: acc, error: e1 } = await supabase
+      .from('accounts')
+      .select('cash')
+      .eq('user_id', userId)
+      .maybeSingle();
+    const { data: hold, error: e2 } = await supabase
+      .from('holdings')
+      .select('*')
+      .eq('user_id', userId)
+      .gt('shares', 0);
+
+    if (e1 || e2) setErr('לא הצלחנו לטעון את הנתונים');
+    setCash(acc ? Number(acc.cash) : null);
+    setHoldings(hold || []);
+    setLoaded(true);
+  }, [userId]);
 
   useEffect(() => {
-    async function load() {
-      const { data: acc, error: e1 } = await supabase
-        .from('accounts')
-        .select('cash')
-        .eq('user_id', userId)
-        .maybeSingle();
-      const { data: hold, error: e2 } = await supabase
-        .from('holdings')
-        .select('*')
-        .eq('user_id', userId)
-        .gt('shares', 0);
-
-      if (e1 || e2) setErr('לא הצלחנו לטעון את הנתונים');
-      setCash(acc ? Number(acc.cash) : null);
-      setHoldings(hold || []);
-      setLoaded(true);
-    }
     load();
-  }, [userId]);
+  }, [load]);
 
   if (!loaded) return <p className="note">טוען נתונים...</p>;
   if (err) return <p className="error">{err}</p>;
@@ -78,35 +233,49 @@ export default function Dashboard({ quotes, userId }) {
         {rows.length === 0 ? (
           <p className="note">אין החזקות עדיין. עבור לשוק כדי לבצע עסקה ראשונה.</p>
         ) : (
-          <table className="table">
-            <thead>
-              <tr>
-                <th>מניה</th>
-                <th>כמות</th>
-                <th>מחיר ממוצע</th>
-                <th>מחיר נוכחי</th>
-                <th>שווי</th>
-                <th>רווח/הפסד</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((r) => (
-                <tr key={r.symbol}>
-                  <td>{r.symbol}</td>
-                  <td>{Number(r.shares)}</td>
-                  <td>{money(r.avg_price)}</td>
-                  <td>{money(r.price)}</td>
-                  <td>{money(r.value)}</td>
-                  <td className={r.pnl >= 0 ? 'pos' : 'neg'}>
-                    {r.pnl >= 0 ? '+' : ''}
-                    {money(r.pnl)}
-                  </td>
+          <div className="table-wrap">
+            <table className="table">
+              <thead>
+                <tr>
+                  <th>מניה</th>
+                  <th>כמות</th>
+                  <th>מחיר ממוצע</th>
+                  <th>מחיר נוכחי</th>
+                  <th>שווי</th>
+                  <th>רווח/הפסד</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {rows.map((r) => (
+                  <tr key={r.symbol} className="clickable" onClick={() => setEditing(r)}>
+                    <td>{r.symbol}</td>
+                    <td>{Number(r.shares)}</td>
+                    <td>{money(r.avg_price)}</td>
+                    <td>{money(r.price)}</td>
+                    <td>{money(r.value)}</td>
+                    <td className={r.pnl >= 0 ? 'pos' : 'neg'}>
+                      {r.pnl >= 0 ? '+' : ''}
+                      {money(r.pnl)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
+        <p className="note">לחץ על החזקה כדי לראות את הגרף ולערוך סטופ-לוס וטייק-פרופיט.</p>
       </section>
+
+      {editing && (
+        <PositionModal
+          row={editing}
+          onClose={() => setEditing(null)}
+          onChanged={() => {
+            setEditing(null);
+            load();
+          }}
+        />
+      )}
     </>
   );
 }
