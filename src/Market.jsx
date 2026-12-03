@@ -9,6 +9,7 @@ export const SYMBOLS = [
   'QCOM', 'GE', 'TXN', 'CAT', 'NOW', 'VZ', 'AMGN', 'UBER', 'AMAT', 'MU',
   'INTC', 'PLTR', 'ISRG', 'BKNG', 'GS', 'T', 'COP', 'MS', 'BLK', 'SPGI',
 ];
+export const NAMES = {};
 
 export function isMarketOpen() {
   const ny = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/New_York' }));
