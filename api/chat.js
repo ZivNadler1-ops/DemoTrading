@@ -1,6 +1,13 @@
 import { getUserFromRequest, isAdmin } from '../lib/auth.js';
 
-const STOCKS = ['NVDA', 'AMD', 'AVGO', 'MU', 'INTC'];
+const STOCKS = [
+  'AAPL', 'MSFT', 'NVDA', 'GOOGL', 'AMZN', 'META', 'AVGO', 'TSLA', 'LLY', 'JPM',
+  'V', 'XOM', 'UNH', 'MA', 'COST', 'HD', 'PG', 'JNJ', 'NFLX', 'ORCL',
+  'ABBV', 'BAC', 'KO', 'CRM', 'CVX', 'MRK', 'WMT', 'AMD', 'PEP', 'TMO',
+  'ADBE', 'LIN', 'CSCO', 'ACN', 'MCD', 'ABT', 'WFC', 'DIS', 'INTU', 'IBM',
+  'QCOM', 'GE', 'TXN', 'CAT', 'NOW', 'VZ', 'AMGN', 'UBER', 'AMAT', 'MU',
+  'INTC', 'PLTR', 'ISRG', 'BKNG', 'GS', 'T', 'COP', 'MS', 'BLK', 'SPGI',
+];
 const DAILY_LIMIT = 10;
 const MODEL = 'gemini-3.6-flash';
 
@@ -155,6 +162,36 @@ async function getPriceSummary(symbol) {
   }
 }
 
+// מזהה מניה מתוך שאלה כללית, לפי שם בעברית או באנגלית
+const STOCK_NAMES = {
+  NVDA: /אנבידיה|nvidia|nvda/i,
+  AMD: /איי ?אם ?די|amd/i,
+  AVGO: /בראדקום|broadcom|avgo/i,
+  MU: /מיקרון|micron|\bmu\b/i,
+  INTC: /אינטל|intel|intc/i,
+};
+
+function detectStock(text) {
+  for (const [sym, re] of Object.entries(STOCK_NAMES)) {
+    if (re.test(text)) return sym;
+  }
+  return null;
+}
+
+// מחיר נוכחי מ-Finnhub, נשלף בשרת ולא מהדפדפן
+async function getQuote(symbol) {
+  try {
+    const r = await fetch(
+      `https://finnhub.io/api/v1/quote?symbol=${symbol}&token=${process.env.FINNHUB_KEY}`
+    );
+    if (!r.ok) return null;
+    const q = await r.json();
+    return q.c > 0 ? { price: q.c, changePct: q.dp } : null;
+  } catch {
+    return null;
+  }
+}
+
 function cleanText(text) {
   return text
     .replace(/\*\*/g, '')
@@ -230,22 +267,27 @@ export default async function handler(req, res) {
   let system = GENERAL_SYSTEM;
   let context = `תאריך היום: ${isoDay(new Date())}\n\n`;
   let searchQuery = null;
+  const stock = isGeneral ? detectStock(question) : symbol;
 
-  if (!isGeneral) {
-    const [news, summary] = await Promise.all([getNews(symbol), getPriceSummary(symbol)]);
+  if (stock) {
+    const [news, summary, quote] = await Promise.all([
+      getNews(stock),
+      getPriceSummary(stock),
+      getQuote(stock),
+    ]);
     const newsText =
       news.map((n) => `- ${n.date} | ${n.source}: ${n.headline}`).join('\n') ||
       'לא נמצאו כותרות ב-30 הימים האחרונים';
     system = STOCK_SYSTEM;
     context +=
-      `מניה: ${symbol}\n` +
-      `מחיר נוכחי: ${price ?? 'לא ידוע'}\n` +
-      `שינוי יומי: ${changePct ?? 'לא ידוע'}%\n\n` +
+      `מניה: ${stock}\n` +
+      `מחיר נוכחי: ${quote?.price ?? 'לא ידוע'}\n` +
+      `שינוי יומי: ${quote?.changePct ?? 'לא ידוע'}%\n\n` +
       `סיכום מחירים יומיים לשנה האחרונה:\n${summary || 'לא זמין כרגע'}\n\n` +
       `כותרות חדשות מ-30 הימים האחרונים:\n${newsText}\n\n`;
 
     if (NEEDS_SEARCH.test(question) || news.length === 0 || !summary) {
-      searchQuery = `${symbol} ${question}`;
+      searchQuery = `${stock} ${question}`;
     }
   } else if (NEEDS_SEARCH.test(question)) {
     searchQuery = question;

@@ -1,8 +1,14 @@
 import { useEffect, useRef } from 'react';
 import gsap from 'gsap';
 
-export const SYMBOLS = ['NVDA', 'AMD', 'AVGO', 'MU', 'INTC'];
-export const NAMES = { NVDA: 'אנבידיה', AMD: 'AMD', AVGO: 'ברודקום', MU: 'מיקרון', INTC: 'אינטל' };
+export const SYMBOLS = [
+  'AAPL', 'MSFT', 'NVDA', 'GOOGL', 'AMZN', 'META', 'AVGO', 'TSLA', 'LLY', 'JPM',
+  'V', 'XOM', 'UNH', 'MA', 'COST', 'HD', 'PG', 'JNJ', 'NFLX', 'ORCL',
+  'ABBV', 'BAC', 'KO', 'CRM', 'CVX', 'MRK', 'WMT', 'AMD', 'PEP', 'TMO',
+  'ADBE', 'LIN', 'CSCO', 'ACN', 'MCD', 'ABT', 'WFC', 'DIS', 'INTU', 'IBM',
+  'QCOM', 'GE', 'TXN', 'CAT', 'NOW', 'VZ', 'AMGN', 'UBER', 'AMAT', 'MU',
+  'INTC', 'PLTR', 'ISRG', 'BKNG', 'GS', 'T', 'COP', 'MS', 'BLK', 'SPGI',
+];
 
 export function isMarketOpen() {
   const ny = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/New_York' }));
@@ -33,7 +39,7 @@ export default function Market({ quotes, onOpen }) {
           return (
             <button key={s} className="tab" onClick={() => onOpen(s)}>
               <span className="tab-name">
-                {NAMES[s]} <small>{s}</small>
+                {s}
               </span>
               {x && <strong>${x.price.toFixed(2)}</strong>}
               {x && <em className={x.change >= 0 ? 'pos' : 'neg'}>{x.changePct.toFixed(2)}%</em>}

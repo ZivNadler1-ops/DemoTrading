@@ -4,12 +4,13 @@ import { loadPins, setPin } from './lib/pins.js';
 
 const GENERAL = { key: 'general', label: 'General' };
 const STOCKS = [
-  { key: 'NVDA', label: 'NVIDIA (NVDA)' },
-  { key: 'AMD', label: 'AMD' },
-  { key: 'AVGO', label: 'Broadcom (AVGO)' },
-  { key: 'MU', label: 'Micron (MU)' },
-  { key: 'INTC', label: 'Intel (INTC)' },
-];
+  'AAPL', 'MSFT', 'NVDA', 'GOOGL', 'AMZN', 'META', 'AVGO', 'TSLA', 'LLY', 'JPM',
+  'V', 'XOM', 'UNH', 'MA', 'COST', 'HD', 'PG', 'JNJ', 'NFLX', 'ORCL',
+  'ABBV', 'BAC', 'KO', 'CRM', 'CVX', 'MRK', 'WMT', 'AMD', 'PEP', 'TMO',
+  'ADBE', 'LIN', 'CSCO', 'ACN', 'MCD', 'ABT', 'WFC', 'DIS', 'INTU', 'IBM',
+  'QCOM', 'GE', 'TXN', 'CAT', 'NOW', 'VZ', 'AMGN', 'UBER', 'AMAT', 'MU',
+  'INTC', 'PLTR', 'ISRG', 'BKNG', 'GS', 'T', 'COP', 'MS', 'BLK', 'SPGI',
+].map((s) => ({ key: s, label: s }));
 const ALL = [GENERAL, ...STOCKS];
 
 function PinIcon({ filled }) {
