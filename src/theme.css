@@ -1,0 +1,552 @@
+/* ===== Next Invest: עיצוב בהיר בסגנון פלטפורמת מסחר ===== */
+:root {
+  --bg: #eef2f7;
+  --panel: #ffffff;
+  --line: #e1e7f0;
+  --text: #14213d;
+  --muted: #6b7a90;
+  --primary: #1d5fd6;
+  --primary-d: #174fb3;
+  --soft: #f4f7fb;
+  --sel: #e8f0fe;
+  --up: #16a34a;
+  --down: #e0433a;
+}
+
+html,
+body {
+  background: var(--bg) !important;
+  color: var(--text) !important;
+}
+
+/* ----- תפריט ימני קבוע (כמו רכבת אייקונים) ----- */
+.nav {
+  position: fixed !important;
+  top: 0 !important;
+  right: 0 !important;
+  left: auto !important;
+  bottom: 0 !important;
+  width: 92px !important;
+  height: 100vh !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: flex-start !important;
+  gap: 6px !important;
+  padding: 14px 8px !important;
+  box-sizing: border-box !important;
+  background: #ffffff !important;
+  border: none !important;
+  border-left: 1px solid var(--line) !important;
+  z-index: 60;
+}
+.nav .navbtn {
+  background: transparent !important;
+  border: none !important;
+  color: var(--muted) !important;
+  border-radius: 12px !important;
+  padding: 14px 4px !important;
+  font-size: 13px !important;
+  width: 100%;
+  text-align: center;
+}
+.nav .navbtn:hover {
+  background: var(--soft) !important;
+}
+.nav .navbtn.active {
+  background: var(--sel) !important;
+  color: var(--primary) !important;
+  font-weight: 600;
+}
+.nav .navbtn:last-child {
+  margin: auto 0 0 0 !important;
+  order: 0 !important;
+}
+
+.page {
+  max-width: none !important;
+  margin: 0 92px 0 0 !important;
+  padding: 20px 24px 40px !important;
+}
+
+/* ----- כותרות ----- */
+h1,
+h2,
+h3 {
+  color: var(--text) !important;
+  font-weight: 600;
+}
+.top h1 {
+  font-size: 24px;
+  margin: 0;
+}
+
+/* ----- כרטיסים ופאנלים ----- */
+.panel,
+.card,
+.tab,
+.pos-chart,
+.table-wrap,
+.trade-panel,
+.dd-menu,
+.chat-box,
+.auth-box {
+  background: var(--panel) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 14px !important;
+  color: var(--text) !important;
+  box-shadow: none !important;
+}
+.card span,
+.note,
+.info div,
+.pos-chart-head,
+.pos-chart-foot,
+.field,
+.table th {
+  color: var(--muted) !important;
+}
+.card strong,
+.info strong {
+  color: var(--text) !important;
+  font-size: 20px;
+}
+.table th {
+  background: var(--soft);
+  font-weight: 500;
+}
+.table th,
+.table td {
+  border-bottom: 1px solid var(--line) !important;
+}
+.table tr.clickable:hover td {
+  background: var(--soft) !important;
+}
+
+/* ----- כפתורים: כחול אחיד ----- */
+.trade-btn,
+.submit,
+.row-btns button,
+.chat-form button,
+.chat-send,
+.auth-box button:not(.link) {
+  background: var(--primary) !important;
+  color: #ffffff !important;
+  border: none !important;
+  border-radius: 10px !important;
+}
+.trade-btn:hover,
+.submit:hover,
+.auth-box button:not(.link):hover {
+  background: var(--primary-d) !important;
+}
+.back,
+.qty button,
+.dd-btn,
+.chip,
+.row-btns button.ghost {
+  background: #ffffff !important;
+  color: var(--text) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 10px !important;
+}
+.auth-box button.link {
+  background: none !important;
+  color: var(--primary) !important;
+  border: none !important;
+}
+.seg {
+  background: var(--soft) !important;
+  border-radius: 10px !important;
+}
+.seg button {
+  color: var(--muted) !important;
+}
+.seg button.on-buy,
+.seg button.on-sell,
+.on-mode {
+  background: var(--primary) !important;
+  color: #ffffff !important;
+}
+
+/* ----- שדות קלט ----- */
+input,
+select {
+  background: #ffffff !important;
+  color: var(--text) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 10px !important;
+}
+input:focus {
+  outline: none;
+  border-color: var(--primary) !important;
+}
+
+/* ----- חלונות ----- */
+.overlay {
+  background: rgba(20, 33, 61, 0.35) !important;
+}
+.dd-menu button {
+  color: var(--text) !important;
+}
+.dd-menu button:hover,
+.chat-row:hover,
+.chat-item:hover {
+  background: var(--soft) !important;
+}
+.dd-menu button.on {
+  color: var(--primary) !important;
+  background: var(--sel) !important;
+}
+
+/* ----- רווח / הפסד ----- */
+.pos {
+  color: var(--up) !important;
+}
+.neg {
+  color: var(--down) !important;
+}
+
+/* ----- דף השוק: טבלה עם תיבות קנייה ומכירה ----- */
+.mkt-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.mkt-movers h3 {
+  font-size: 14px !important;
+  color: var(--muted) !important;
+  margin: 0 0 10px;
+  font-weight: 500;
+}
+.mkt-movers-row {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.mover {
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px 14px;
+  text-align: right;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--text);
+}
+.mover:hover {
+  border-color: var(--primary);
+}
+.mover b {
+  font-size: 15px;
+}
+.mover span {
+  color: var(--muted);
+  font-size: 12px;
+}
+.mover em {
+  font-style: normal;
+  font-weight: 600;
+  font-size: 14px;
+}
+.mkt-body {
+  display: grid;
+  grid-template-columns: 180px 1fr;
+  gap: 16px;
+  align-items: start;
+}
+.mkt-cats {
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.mkt-cat {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: none;
+  border: none;
+  padding: 10px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+  color: var(--text);
+  font-size: 14px;
+  text-align: right;
+}
+.mkt-cat small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.mkt-cat:hover {
+  background: var(--soft);
+}
+.mkt-cat.on {
+  background: var(--sel);
+  color: var(--primary);
+  font-weight: 600;
+}
+.mkt-cat.on small {
+  color: var(--primary);
+}
+.mkt-list {
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+}
+.mkt-search {
+  width: 100%;
+  border: none !important;
+  border-bottom: 1px solid var(--line) !important;
+  border-radius: 0 !important;
+  padding: 14px 16px !important;
+  font-size: 15px !important;
+  box-sizing: border-box;
+  margin: 0 !important;
+}
+.mkt-thead,
+.mkt-row {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 1fr 0.8fr;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 16px;
+}
+.mkt-thead {
+  font-size: 12px;
+  color: var(--muted);
+  background: var(--soft);
+  border-bottom: 1px solid var(--line);
+}
+.mkt-row {
+  width: 100%;
+  background: #ffffff;
+  border: none;
+  border-bottom: 1px solid var(--line);
+  cursor: pointer;
+  text-align: right;
+  color: var(--text);
+  font-size: 15px;
+}
+.mkt-row:hover {
+  background: var(--soft);
+}
+.mkt-row:last-child {
+  border-bottom: none;
+}
+.mkt-name {
+  display: flex;
+  flex-direction: column;
+}
+.mkt-name b {
+  font-weight: 600;
+}
+.mkt-name small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.mkt-box {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 12px;
+  background: #ffffff;
+}
+.mkt-box small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.mkt-box strong {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.mkt-row:hover .mkt-box {
+  border-color: var(--primary);
+}
+.mkt-chg {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.mkt-empty {
+  padding: 16px;
+  margin: 0;
+}
+
+/* ----- צ'אט ----- */
+.chat-page {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 92px !important;
+  bottom: 0 !important;
+  border: none !important;
+  border-top: none !important;
+  background: var(--bg) !important;
+}
+.chat-side {
+  background: #ffffff !important;
+  border-left: 1px solid var(--line) !important;
+}
+.chat-item,
+.chat-side .chat-item,
+.chat-row .chat-item {
+  color: var(--text) !important;
+}
+.chat-item.active,
+.chat-row.on .chat-item,
+.chat-row.on {
+  background: var(--sel) !important;
+  color: var(--primary) !important;
+}
+.chat-q {
+  background: var(--sel) !important;
+  color: var(--text) !important;
+  border: none !important;
+}
+.chat-a {
+  background: transparent !important;
+  color: var(--text) !important;
+}
+.chat-main.panel {
+  background: var(--bg) !important;
+  border: none !important;
+  border-radius: 0 !important;
+}
+.chat-tag {
+  color: var(--primary) !important;
+}
+.chat-section-title,
+.chat-side-title,
+.pin-toggle {
+  color: var(--muted) !important;
+}
+.pin-toggle.pinned {
+  color: var(--primary) !important;
+}
+.chat-menu-btn,
+.chat-close {
+  color: var(--text) !important;
+  border-color: var(--line) !important;
+}
+
+/* ----- מסך כניסה ----- */
+.auth {
+  background: var(--bg) !important;
+  margin-right: 0 !important;
+}
+.auth-box {
+  max-width: 400px !important;
+  padding: 0 !important;
+  overflow: hidden;
+  gap: 0 !important;
+}
+.auth-hero {
+  position: relative;
+  height: 180px;
+  overflow: hidden;
+}
+.auth-hero img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+.auth-hero::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 60px;
+  background: linear-gradient(to bottom, rgba(255, 255, 255, 0), #ffffff);
+}
+.auth-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 4px 28px 28px;
+}
+.auth-box h1 {
+  text-align: center;
+  margin: 0 0 4px !important;
+  font-size: 22px;
+}
+.auth-box input {
+  padding: 12px 14px !important;
+}
+.auth-box button:not(.link) {
+  padding: 13px !important;
+}
+
+/* ----- מובייל: תפריט תחתון ----- */
+@media (max-width: 700px) {
+  .nav {
+    top: auto !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 100% !important;
+    height: 64px !important;
+    flex-direction: row !important;
+    padding: 6px !important;
+    border-left: none !important;
+    border-top: 1px solid var(--line) !important;
+  }
+  .nav .navbtn {
+    font-size: 12px !important;
+    padding: 8px 2px !important;
+  }
+  .nav .navbtn:last-child {
+    margin: 0 0 0 0 !important;
+  }
+  .nav.nav-hidden {
+    display: flex !important;
+  }
+  .page {
+    margin: 0 !important;
+    padding: 16px 14px 90px !important;
+  }
+  .page {
+    padding-top: 16px !important;
+  }
+  .chat-page {
+    right: 0 !important;
+    top: 0 !important;
+    bottom: 64px !important;
+  }
+  .mkt-body {
+    grid-template-columns: 1fr;
+  }
+  .mkt-cats {
+    flex-direction: row;
+    overflow-x: auto;
+  }
+  .mkt-cat {
+    white-space: nowrap;
+  }
+  .mkt-movers-row {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .mkt-thead,
+  .mkt-row {
+    grid-template-columns: 1.3fr 1fr 1fr;
+  }
+  .mkt-thead span:last-child,
+  .mkt-chg {
+    display: none;
+  }
+  .cards {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+}

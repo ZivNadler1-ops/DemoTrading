@@ -50,37 +50,7 @@ export function isMarketOpen() {
   return day >= 1 && day <= 5 && mins >= 570 && mins < 960;
 }
 
-function Tile({ s, quotes, onOpen }) {
-  const x = quotes[s];
-  return (
-    <button className="tab" onClick={() => onOpen(s)}>
-      <span className="tab-name">
-        {NAMES[s] || s} <small>{s}</small>
-      </span>
-      {x && <strong>${x.price.toFixed(2)}</strong>}
-      {x && <em className={x.change >= 0 ? 'pos' : 'neg'}>{x.changePct.toFixed(2)}%</em>}
-    </button>
-  );
-}
-
-const chipStyle = (on) => ({
-  padding: '6px 12px',
-  borderRadius: 999,
-  border: '1px solid #dbe3ee',
-  background: on ? '#1e3a8a' : '#ffffff',
-  color: on ? '#ffffff' : '#0f172a',
-  cursor: 'pointer',
-  fontSize: 13,
-  marginLeft: 6,
-  marginBottom: 6,
-});
-
-const titleStyle = {
-  margin: '18px 0 8px',
-  fontSize: 15,
-  color: '#8a94a6',
-  fontWeight: 600,
-};
+const pctText = (p) => (p >= 0 ? '+' : '') + p.toFixed(2) + '%';
 
 export default function Market({ quotes, onOpen }) {
   const headerRef = useRef(null);
@@ -89,7 +59,7 @@ export default function Market({ quotes, onOpen }) {
   const [sector, setSector] = useState(ALL_SECTORS);
 
   useEffect(() => {
-    gsap.from(headerRef.current, { opacity: 0, y: -12, duration: 0.5, ease: 'power2.out' });
+    gsap.from(headerRef.current, { opacity: 0, y: -8, duration: 0.4, ease: 'power2.out' });
   }, []);
 
   const q = query.trim().toLowerCase();
@@ -101,14 +71,12 @@ export default function Market({ quotes, onOpen }) {
     .sort((a, b) => Math.abs(quotes[b].changePct) - Math.abs(quotes[a].changePct))
     .slice(0, MOVERS_COUNT);
 
-  const groups = Object.entries(SECTORS)
-    .filter(([name]) => sector === ALL_SECTORS || sector === name)
-    .map(([name, syms]) => [name, syms.filter(matches)])
-    .filter(([, syms]) => syms.length > 0);
+  const rows = (sector === ALL_SECTORS ? SYMBOLS : SECTORS[sector]).filter(matches);
+  const countOf = (name) => (name === ALL_SECTORS ? SYMBOLS.length : SECTORS[name].length);
 
   return (
-    <>
-      <header className="top" ref={headerRef}>
+    <div className="mkt">
+      <header className="mkt-top" ref={headerRef}>
         <h1>שוק</h1>
         <span className={open ? 'status open' : 'status closed'}>
           {open ? 'השוק פתוח' : 'השוק סגור'}
@@ -116,56 +84,77 @@ export default function Market({ quotes, onOpen }) {
       </header>
 
       {!q && movers.length > 0 && (
-        <>
-          <h3 style={titleStyle}>הכי דרמטיות היום</h3>
-          <div className="tabs">
-            {movers.map((s) => (
-              <Tile key={'m-' + s} s={s} quotes={quotes} onOpen={onOpen} />
-            ))}
+        <section className="mkt-movers">
+          <h3>הכי דרמטיות היום</h3>
+          <div className="mkt-movers-row">
+            {movers.map((s) => {
+              const x = quotes[s];
+              return (
+                <button key={'m-' + s} className="mover" onClick={() => onOpen(s)}>
+                  <b>{s}</b>
+                  <span>{NAMES[s] || s}</span>
+                  <em className={x.changePct >= 0 ? 'pos' : 'neg'}>{pctText(x.changePct)}</em>
+                </button>
+              );
+            })}
           </div>
-        </>
+        </section>
       )}
 
-      <input
-        className="market-search"
-        placeholder="חיפוש לפי סמל או שם חברה"
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-        style={{
-          width: '100%',
-          padding: '10px 14px',
-          marginTop: 14,
-          marginBottom: 8,
-          borderRadius: 10,
-          border: '1px solid #dbe3ee',
-          background: '#ffffff',
-          color: '#0f172a',
-          boxSizing: 'border-box',
-        }}
-      />
+      <div className="mkt-body">
+        <aside className="mkt-cats">
+          {[ALL_SECTORS, ...Object.keys(SECTORS)].map((name) => (
+            <button
+              key={name}
+              className={'mkt-cat' + (sector === name ? ' on' : '')}
+              onClick={() => setSector(name)}
+            >
+              {name}
+              <small>{countOf(name)}</small>
+            </button>
+          ))}
+        </aside>
 
-      <div style={{ display: 'flex', flexWrap: 'wrap', marginBottom: 4 }}>
-        {[ALL_SECTORS, ...Object.keys(SECTORS)].map((name) => (
-          <button key={name} style={chipStyle(sector === name)} onClick={() => setSector(name)}>
-            {name}
-          </button>
-        ))}
-      </div>
-
-      {groups.map(([name, syms]) => (
-        <div key={name}>
-          <h3 style={titleStyle}>
-            {name} <small>({syms.length})</small>
-          </h3>
-          <div className="tabs">
-            {syms.map((s) => (
-              <Tile key={s} s={s} quotes={quotes} onOpen={onOpen} />
-            ))}
+        <section className="mkt-list">
+          <input
+            className="mkt-search"
+            placeholder="חיפוש לפי סמל או שם חברה"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+          <div className="mkt-thead">
+            <span>מכשיר</span>
+            <span>מכירה</span>
+            <span>קנייה</span>
+            <span>שינוי</span>
           </div>
-        </div>
-      ))}
 
-      {groups.length === 0 && <p className="note">לא נמצאו מניות</p>}
-    </>
+          {rows.length === 0 && <p className="note mkt-empty">לא נמצאו מניות</p>}
+
+          {rows.map((s) => {
+            const x = quotes[s];
+            return (
+              <div key={s} className="mkt-row" role="button" tabIndex={0} onClick={() => onOpen(s)}>
+                <span className="mkt-name">
+                  <b>{NAMES[s] || s}</b>
+                  <small>{s}</small>
+                </span>
+                <span className="mkt-box">
+                  <small>מכור</small>
+                  <strong>{x ? '$' + x.price.toFixed(2) : '—'}</strong>
+                </span>
+                <span className="mkt-box">
+                  <small>קנה</small>
+                  <strong>{x ? '$' + x.price.toFixed(2) : '—'}</strong>
+                </span>
+                <span className={'mkt-chg ' + (x && x.changePct >= 0 ? 'pos' : 'neg')}>
+                  {x ? pctText(x.changePct) : '—'}
+                </span>
+              </div>
+            );
+          })}
+        </section>
+      </div>
+    </div>
   );
 }
