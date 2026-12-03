@@ -1,0 +1,213 @@
+/* ===== עיצוב בהיר: צבעים מהלוגו והבאנר ===== */
+:root {
+  --bg: #f3f6fb;
+  --panel: #ffffff;
+  --border: #dbe3ee;
+  --text: #0f172a;
+  --muted: #64748b;
+  --blue: #1e3a8a;
+  --blue-2: #2563eb;
+  --green: #16a34a;
+  --red: #dc2626;
+  --soft: #eef3fa;
+}
+
+html,
+body {
+  background: var(--bg) !important;
+  color: var(--text) !important;
+}
+
+/* ----- תפריט עליון ----- */
+.nav {
+  background: rgba(255, 255, 255, 0.92) !important;
+  border-bottom: 1px solid var(--border) !important;
+  backdrop-filter: blur(10px);
+}
+.navbtn {
+  background: #ffffff !important;
+  border: 1px solid var(--border) !important;
+  color: var(--muted) !important;
+}
+.navbtn.active {
+  color: #ffffff !important;
+  background: linear-gradient(135deg, var(--blue), var(--green)) !important;
+  border-color: transparent !important;
+}
+
+/* ----- כותרות ----- */
+h1, h2, h3 {
+  color: var(--blue) !important;
+}
+.top h1 {
+  background: linear-gradient(90deg, var(--blue), var(--green));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+}
+
+/* ----- כרטיסים, פאנלים וטבלאות ----- */
+.panel,
+.card,
+.tab,
+.pos-chart,
+.table-wrap,
+.table,
+.trade-panel,
+.dd-menu,
+.chat-box,
+.auth-box {
+  background: var(--panel) !important;
+  border: 1px solid var(--border) !important;
+  color: var(--text) !important;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+}
+.card span,
+.note,
+.info div,
+.pos-chart-head,
+.pos-chart-foot,
+.tab-name small,
+.table th,
+.field {
+  color: var(--muted) !important;
+}
+.card strong,
+.info strong,
+.tab strong,
+.tab-name {
+  color: var(--text) !important;
+}
+.table th,
+.table td {
+  border-bottom: 1px solid var(--border) !important;
+}
+.table tr.clickable:hover td {
+  background: var(--soft) !important;
+}
+
+/* ----- כפתורים ----- */
+.trade-btn,
+.submit,
+.row-btns button,
+.chat-form button,
+.chat-send,
+.auth-box button {
+  background: linear-gradient(135deg, var(--blue-2), var(--green)) !important;
+  color: #ffffff !important;
+  border: none !important;
+}
+.back,
+.qty button,
+.dd-btn,
+.chip,
+.row-btns button.ghost {
+  background: #ffffff !important;
+  color: var(--text) !important;
+  border: 1px solid var(--border) !important;
+}
+.seg {
+  background: var(--soft) !important;
+}
+.seg button {
+  color: var(--muted) !important;
+}
+.seg button.on-buy {
+  background: var(--green) !important;
+  color: #ffffff !important;
+}
+.seg button.on-sell {
+  background: var(--red) !important;
+  color: #ffffff !important;
+}
+.on-mode {
+  background: var(--blue) !important;
+  color: #ffffff !important;
+}
+
+/* ----- שדות קלט ----- */
+input,
+select {
+  background: #ffffff !important;
+  color: var(--text) !important;
+  border: 1px solid var(--border) !important;
+}
+input:focus {
+  outline: none;
+  border-color: var(--blue-2) !important;
+}
+.market-search,
+.chat-search {
+  background: #ffffff !important;
+  color: var(--text) !important;
+  border: 1px solid var(--border) !important;
+}
+
+/* ----- חלונות וכיסוי ----- */
+.overlay {
+  background: rgba(15, 23, 42, 0.35) !important;
+}
+.dd-menu button:hover,
+.chat-row:hover,
+.chat-item:hover {
+  background: var(--soft) !important;
+}
+.dd-menu button.on,
+.chat-item.active,
+.chat-row.on {
+  color: var(--blue-2) !important;
+  background: var(--soft) !important;
+}
+
+/* ----- רווח / הפסד ----- */
+.pos {
+  color: var(--green) !important;
+}
+.neg {
+  color: var(--red) !important;
+}
+
+/* ----- צ'אט ----- */
+.chat-page,
+.chat-side,
+.chat-main.panel {
+  background: var(--bg) !important;
+  border-color: var(--border) !important;
+}
+.chat-side {
+  background: #ffffff !important;
+}
+.chat-q {
+  background: var(--soft) !important;
+  border: 1px solid var(--border) !important;
+  color: var(--text) !important;
+}
+.chat-a {
+  background: transparent !important;
+  color: var(--text) !important;
+}
+.chat-tag {
+  color: var(--blue-2) !important;
+}
+.chat-section-title,
+.chat-side-title {
+  color: var(--muted) !important;
+}
+.pin-toggle {
+  color: var(--muted) !important;
+}
+.pin-toggle.pinned {
+  color: var(--blue-2) !important;
+}
+
+/* ----- כרטיס התפריט בטלפון ----- */
+.chat-menu-btn,
+.chat-close {
+  color: var(--text) !important;
+  border-color: var(--border) !important;
+}
+
+/* ----- ביטול כהה בתיבת הכתיבה ----- */
+.chat-box input {
+  background: transparent !important;
+}
