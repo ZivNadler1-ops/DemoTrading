@@ -3,6 +3,7 @@ import { createChart, CandlestickSeries, BarSeries, LineSeries, AreaSeries } fro
 import TradePanel from './TradePanel';
 import { NAMES } from './Market';
 import StockChat from './StockChat';
+import { supabase } from './lib/supabase';
 
 const TF_OPTIONS = [
   { value: '1Min', label: 'דקה' },
@@ -16,6 +17,7 @@ const TF_OPTIONS = [
 
 const INTRADAY = ['1Min', '5Min', '15Min', '1Hour'];
 
+// כמה ימים אחורה כל מסגרת יכולה להציג
 const RANGES_BY_TF = {
   '1Min': [{ value: 1, label: 'יום' }],
   '5Min': [
@@ -46,12 +48,41 @@ const RANGES_BY_TF = {
   ],
 };
 
+// כל הטווחים, כולל פתיחת פוזיציה
+const RANGE_OPTIONS = [
+  { value: 'pos', label: 'פתיחת פוזיציה' },
+  { value: 1, label: 'יום' },
+  { value: 5, label: '5 ימים' },
+  { value: 30, label: 'חודש' },
+  { value: 60, label: '2 חודשים' },
+  { value: 182, label: '6 חודשים' },
+  { value: 365, label: 'שנה' },
+  { value: 1825, label: '5 שנים' },
+  { value: 3650, label: 'הכול' },
+];
+
 const TYPE_OPTIONS = [
   { value: 'candle', label: 'נר' },
   { value: 'bar', label: 'עמודות' },
   { value: 'line', label: 'קו' },
   { value: 'area', label: 'שטח' },
 ];
+
+function maxRange(tf) {
+  return Math.max(...RANGES_BY_TF[tf].map((r) => r.value));
+}
+
+// האם מסגרת מתאימה לטווח נבחר
+function frameAllowed(frame, range, posDays) {
+  if (range === 'pos') return posDays != null && posDays <= maxRange(frame);
+  return RANGES_BY_TF[frame].some((r) => r.value === range);
+}
+
+// האם טווח מתאים למסגרת נבחרת
+function rangeAllowed(value, tf, hasPos, posDays) {
+  if (value === 'pos') return hasPos && posDays <= maxRange(tf);
+  return RANGES_BY_TF[tf].some((r) => r.value === value);
+}
 
 function fmtTime(seconds, intraday) {
   const parts = new Intl.DateTimeFormat('en-GB', {
@@ -109,8 +140,11 @@ function Dropdown({ label, current, options, onChange }) {
           {options.map((o) => (
             <button
               key={o.value}
+              disabled={o.disabled}
               className={o.value === current ? 'on' : ''}
+              style={o.disabled ? { opacity: 0.35, cursor: 'not-allowed' } : undefined}
               onClick={() => {
+                if (o.disabled) return;
                 onChange(o.value);
                 setOpen(false);
               }}
@@ -132,18 +166,60 @@ export default function StockPage({ symbol, quote, userId, onBack, onTraded }) {
   const liveRef = useRef(null);
 
   const [tf, setTf] = useState('1Day');
-  const [days, setDays] = useState(365);
+  const [range, setRange] = useState(365);
   const [type, setType] = useState('candle');
   const [tradeOpen, setTradeOpen] = useState(false);
   const [loading, setLoading] = useState(false);
+  // undefined = עדיין נטען, null = אין פוזיציה, Date = מתי נפתחה
+  const [entry, setEntry] = useState(undefined);
 
-  function changeTf(next) {
-    setTf(next);
-    const list = RANGES_BY_TF[next];
-    if (!list.some((r) => r.value === days)) {
-      setDays(list[list.length - 1].value);
-    }
-  }
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const { data: h } = await supabase
+        .from('holdings')
+        .select('shares')
+        .eq('user_id', userId)
+        .eq('symbol', symbol)
+        .gt('shares', 0)
+        .maybeSingle();
+      if (!h) {
+        if (!cancelled) setEntry(null);
+        return;
+      }
+      const { data: t } = await supabase
+        .from('trades')
+        .select('created_at')
+        .eq('user_id', userId)
+        .eq('symbol', symbol)
+        .eq('side', 'buy')
+        .order('created_at', { ascending: true })
+        .limit(1)
+        .maybeSingle();
+      if (!cancelled) setEntry(t ? new Date(t.created_at) : null);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [symbol, userId]);
+
+  const hasPos = !!entry;
+  const posDays = entry ? Math.max(1, Math.ceil((Date.now() - entry.getTime()) / 86400000) + 1) : null;
+  const effDays = range === 'pos' ? (posDays ?? 365) : range;
+
+  // אם הפוזיציה נסגרה, חוזרים לטווח שנה
+  useEffect(() => {
+    if (range === 'pos' && entry === null) setRange(365);
+  }, [range, entry]);
+
+  const frameOptions = TF_OPTIONS.map((o) => ({
+    ...o,
+    disabled: !frameAllowed(o.value, range, posDays),
+  }));
+  const rangeOptions = RANGE_OPTIONS.map((o) => ({
+    ...o,
+    disabled: !rangeAllowed(o.value, tf, hasPos, posDays),
+  }));
 
   // בנייה מחדש של הגרף בכל שינוי מניה, מסגרת, טווח או סוג
   useEffect(() => {
@@ -181,7 +257,7 @@ export default function StockPage({ symbol, quote, userId, onBack, onTraded }) {
     window.addEventListener('resize', resize);
 
     setLoading(true);
-    fetch(`/api/candles?symbol=${symbol}&tf=${tf}&days=${days}`)
+    fetch(`/api/candles?symbol=${symbol}&tf=${tf}&days=${effDays}`)
       .then((r) => r.json())
       .then((data) => {
         if (cancelled || !Array.isArray(data)) return;
@@ -195,15 +271,15 @@ export default function StockPage({ symbol, quote, userId, onBack, onTraded }) {
         if (!cancelled) setLoading(false);
       });
 
-    chart.timeScale().subscribeVisibleLogicalRangeChange(async (range) => {
-      if (cancelled || !range || bars.length === 0 || loadingMore || oldestReached) return;
-      if (range.from > 15) return;
+    chart.timeScale().subscribeVisibleLogicalRangeChange(async (r) => {
+      if (cancelled || !r || bars.length === 0 || loadingMore || oldestReached) return;
+      if (r.from > 15) return;
       loadingMore = true;
       try {
-        const r = await fetch(
-          `/api/candles?symbol=${symbol}&tf=${tf}&days=${days}&before=${bars[0].time}`
+        const resp = await fetch(
+          `/api/candles?symbol=${symbol}&tf=${tf}&days=${effDays}&before=${bars[0].time}`
         );
-        const older = await r.json();
+        const older = await resp.json();
         if (cancelled || !Array.isArray(older)) return;
         const seen = new Set(bars.map((b) => b.time));
         const fresh = older.filter((b) => !seen.has(b.time));
@@ -215,8 +291,8 @@ export default function StockPage({ symbol, quote, userId, onBack, onTraded }) {
         bars = [...fresh, ...bars];
         series.setData(toData(bars, type));
         chart.timeScale().setVisibleLogicalRange({
-          from: range.from + added,
-          to: range.to + added,
+          from: r.from + added,
+          to: r.to + added,
         });
       } catch {
         // שגיאה שקטה: אפשר לגלול שוב כדי לנסות
@@ -232,7 +308,7 @@ export default function StockPage({ symbol, quote, userId, onBack, onTraded }) {
       chartObj.current = null;
       seriesRef.current = null;
     };
-  }, [symbol, tf, days, type]);
+  }, [symbol, tf, effDays, type]);
 
   // עדכון הנר האחרון לפי המחיר החי
   useEffect(() => {
@@ -283,14 +359,14 @@ export default function StockPage({ symbol, quote, userId, onBack, onTraded }) {
         close: price,
       });
     }
-  }, [quote, tf, type, symbol, days]);
+  }, [quote, tf, type, symbol, effDays]);
 
   return (
     <div>
       <button className="back" onClick={onBack}>חזרה לשוק</button>
 
       <div className="stock-head">
-        <h2>{NAMES[symbol]} ({symbol})</h2>
+        <h2>{NAMES[symbol] || symbol} ({symbol})</h2>
         {quote && (
           <span className="price">
             ${quote.price.toFixed(2)}{' '}
@@ -304,8 +380,18 @@ export default function StockPage({ symbol, quote, userId, onBack, onTraded }) {
       </div>
 
       <div className="chart-bar">
-        <Dropdown label="מסגרת" current={tf} options={TF_OPTIONS} onChange={changeTf} />
-        <Dropdown label="טווח" current={days} options={RANGES_BY_TF[tf]} onChange={setDays} />
+        <Dropdown
+          label="מסגרת"
+          current={tf}
+          options={frameOptions}
+          onChange={(v) => setTf(v)}
+        />
+        <Dropdown
+          label="טווח"
+          current={range}
+          options={rangeOptions}
+          onChange={(v) => setRange(v)}
+        />
         <Dropdown label="סוג גרף" current={type} options={TYPE_OPTIONS} onChange={setType} />
       </div>
 
@@ -323,7 +409,7 @@ export default function StockPage({ symbol, quote, userId, onBack, onTraded }) {
       {tradeOpen && (
         <TradePanel
           symbol={symbol}
-          name={NAMES[symbol]}
+          name={NAMES[symbol] || symbol}
           quote={quote}
           userId={userId}
           onClose={() => setTradeOpen(false)}
