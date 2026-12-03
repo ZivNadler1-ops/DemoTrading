@@ -551,196 +551,274 @@ input:focus {
   }
 }
 
-/* ===== גדלים פרופורציונליים: טקסט קטן יותר, רווחים צפופים (מחשב) ===== */
+/* ===== גדלים גדולים וקריאים, תוכן ממורכז ורחב מוגבל ===== */
 body {
-  font-size: 13px;
-  line-height: 1.4;
+  font-size: 15px;
+  line-height: 1.5;
 }
-h1 { font-size: 20px !important; }
-h2 { font-size: 16px !important; }
-h3 { font-size: 13px !important; }
+h1 { font-size: 26px !important; }
+h2 { font-size: 20px !important; }
+h3 { font-size: 16px !important; }
 
 .mkt-top h1,
 .top h1 {
-  font-size: 18px !important;
+  font-size: 26px !important;
 }
 
 .cards {
-  gap: 10px;
-  margin-bottom: 12px;
+  gap: 14px;
+  margin-bottom: 18px;
 }
 .card {
-  padding: 10px 12px;
+  padding: 18px;
+  border-radius: 16px !important;
 }
 .card span {
-  font-size: 11px;
+  font-size: 14px;
 }
 .card strong,
 .info strong {
-  font-size: 15px;
+  font-size: 24px;
 }
 .panel {
-  padding: 12px;
+  padding: 20px;
 }
 .note {
-  font-size: 11px;
-  margin-top: 8px;
+  font-size: 13px;
+  margin-top: 12px;
 }
 .table th,
 .table td {
-  padding: 7px 10px;
-  font-size: 12px;
+  padding: 12px 14px;
+  font-size: 15px;
 }
 
-.stock-head h2 { font-size: 17px; }
-.stock-head .price { font-size: 17px; }
+.stock-head h2 { font-size: 26px; }
+.stock-head .price { font-size: 26px; }
 .trade-btn {
-  padding: 7px 16px;
-  font-size: 13px;
+  padding: 12px 28px;
+  font-size: 16px;
 }
 .back,
 .dd-btn {
-  padding: 6px 10px;
-  font-size: 12px;
+  padding: 9px 14px;
+  font-size: 14px;
 }
 .chart-bar {
-  margin-bottom: 6px;
+  margin-bottom: 12px;
 }
 .trade-panel {
-  max-width: 340px;
-  padding: 14px;
+  max-width: 420px;
+  padding: 22px;
 }
-.trade-panel h3 { font-size: 15px; }
+.trade-panel h3 { font-size: 20px; }
 input,
 select {
-  font-size: 13px;
+  font-size: 15px;
+}
+
+/* תפריט ימני: אייקונים וכיתוב */
+.nav-brand {
+  width: 46px;
+  height: 46px;
+  margin: 0 auto 10px;
+  border-radius: 14px;
+  background: var(--primary);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 16px;
+  letter-spacing: 0.5px;
+}
+.nav .navbtn {
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.nav .navbtn svg {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 auto;
 }
 
 /* רשימת השוק */
-.mkt-cats {
-  padding: 6px;
-}
-.mkt-cat {
-  font-size: 12px;
-  padding: 6px 9px;
-}
-.mkt-cat small {
-  font-size: 11px;
+.mkt-top {
+  margin-bottom: 18px;
 }
 .mkt-movers h3 {
-  font-size: 11px !important;
-  margin-bottom: 6px;
+  font-size: 14px !important;
+  margin-bottom: 10px;
 }
 .mkt-movers-row {
-  gap: 8px;
-  margin-bottom: 12px;
+  gap: 12px;
+  margin-bottom: 20px;
 }
 .mover {
-  padding: 8px 10px;
-  border-radius: 10px;
+  padding: 14px 16px;
+  border-radius: 14px;
 }
-.mover b { font-size: 12px; }
-.mover span { font-size: 10px; }
-.mover em { font-size: 11px; }
+.mover b { font-size: 16px; }
+.mover span { font-size: 13px; }
+.mover em { font-size: 15px; }
+.mkt-body {
+  gap: 18px;
+}
+.mkt-cats {
+  padding: 10px;
+}
+.mkt-cat {
+  font-size: 15px;
+  padding: 12px 14px;
+}
+.mkt-cat small {
+  font-size: 12px;
+}
 .mkt-search {
-  font-size: 12px !important;
-  padding: 8px 12px !important;
+  font-size: 15px !important;
+  padding: 14px 18px !important;
 }
 .mkt-thead {
-  font-size: 10px;
-  padding: 6px 12px;
+  font-size: 13px;
+  padding: 12px 18px;
 }
 .mkt-row {
-  font-size: 12px;
-  padding: 6px 12px;
-  gap: 8px;
+  font-size: 15px;
+  padding: 12px 18px;
+  gap: 14px;
 }
-.mkt-name b { font-size: 12px; }
-.mkt-name small { font-size: 10px; }
+.mkt-name {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+}
+.mkt-text {
+  display: flex;
+  flex-direction: column;
+}
+.mkt-name b { font-size: 15px; }
+.mkt-name small { font-size: 12px; }
+.mkt-logo {
+  flex: 0 0 auto;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--sel);
+  color: var(--primary);
+  font-style: normal;
+  font-weight: 700;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
 .mkt-box {
-  padding: 4px 8px;
-  border-radius: 8px;
+  padding: 9px 12px;
+  border-radius: 10px;
 }
-.mkt-box small { font-size: 9px; }
-.mkt-box strong { font-size: 12px; }
-.mkt-chg { font-size: 12px; }
+.mkt-box small { font-size: 12px; }
+.mkt-box strong { font-size: 15px; }
+.mkt-chg { font-size: 15px; }
 
 /* צ'אט */
 .chat-item,
 .chat-side .chat-item,
 .chat-row .chat-item {
-  font-size: 12px !important;
-  padding: 6px 10px !important;
+  font-size: 15px !important;
+  padding: 10px 14px !important;
 }
 .chat-section-title,
 .chat-side-title {
-  font-size: 10px;
+  font-size: 12px;
 }
 .chat-q,
 .chat-a {
-  font-size: 12px !important;
-  line-height: 1.5 !important;
-  max-width: 70% !important;
+  font-size: 15px !important;
+  line-height: 1.6 !important;
+  max-width: 75% !important;
 }
 .chat-head h2 {
-  font-size: 14px !important;
+  font-size: 18px !important;
 }
 .chat-box {
-  min-height: 42px !important;
+  min-height: 52px !important;
 }
 .chat-box input,
 .chat-main .chat-form input {
-  font-size: 13px !important;
+  font-size: 15px !important;
 }
 .chat-send {
-  width: 32px !important;
-  height: 32px !important;
-  min-width: 32px !important;
-  max-width: 32px !important;
+  width: 42px !important;
+  height: 42px !important;
+  min-width: 42px !important;
+  max-width: 42px !important;
 }
 .chat-send svg {
-  width: 16px !important;
-  height: 16px !important;
-  min-width: 16px !important;
+  width: 20px !important;
+  height: 20px !important;
+  min-width: 20px !important;
 }
 
 /* מסך כניסה */
 .auth-box {
-  max-width: 340px !important;
+  max-width: 400px !important;
 }
 .auth-hero {
-  height: 140px;
+  height: 170px;
 }
 .auth-box h1 {
-  font-size: 17px !important;
+  font-size: 22px !important;
 }
 .auth-box input,
 .auth-box button:not(.link) {
-  font-size: 13px !important;
-  padding: 9px 12px !important;
+  font-size: 15px !important;
+  padding: 12px 14px !important;
 }
 
-/* תפריט ומסגרת העמוד: רק במחשב */
+/* מחשב: תוכן ממורכז ורחב מוגבל, לא פרוס על כל המסך */
 @media (min-width: 701px) {
   .nav {
-    width: 72px !important;
-    padding: 8px 6px !important;
+    width: 96px !important;
+    padding: 14px 8px !important;
+  }
+  .nav .navbtn {
+    font-size: 13px !important;
+    padding: 14px 4px !important;
+    border-radius: 14px !important;
+  }
+  .page {
+    max-width: 1180px !important;
+    margin-right: 96px !important;
+    margin-left: auto !important;
+    padding: 24px 24px 40px !important;
+  }
+  .chat-page {
+    right: 96px !important;
+  }
+  .chat-page .chat-side {
+    width: 240px !important;
+  }
+}
+
+@media (max-width: 700px) {
+  .nav-brand {
+    display: none;
   }
   .nav .navbtn {
     font-size: 11px !important;
-    padding: 8px 2px !important;
-    border-radius: 8px !important;
   }
-  .page {
-    padding: 12px 14px 24px !important;
+  .nav .navbtn svg {
+    width: 20px;
+    height: 20px;
   }
-  .page {
-    margin-right: 72px !important;
+  .mkt-thead,
+  .mkt-row {
+    grid-template-columns: 1.4fr 1fr 1fr !important;
   }
-  .chat-page {
-    right: 72px !important;
-  }
-  .chat-page .chat-side {
-    width: 210px !important;
+  .mkt-logo {
+    display: none;
   }
 }
