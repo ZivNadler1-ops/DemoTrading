@@ -550,3 +550,197 @@ input:focus {
     grid-template-columns: repeat(2, 1fr) !important;
   }
 }
+
+/* ===== גדלים פרופורציונליים: טקסט קטן יותר, רווחים צפופים (מחשב) ===== */
+body {
+  font-size: 13px;
+  line-height: 1.4;
+}
+h1 { font-size: 20px !important; }
+h2 { font-size: 16px !important; }
+h3 { font-size: 13px !important; }
+
+.mkt-top h1,
+.top h1 {
+  font-size: 18px !important;
+}
+
+.cards {
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.card {
+  padding: 10px 12px;
+}
+.card span {
+  font-size: 11px;
+}
+.card strong,
+.info strong {
+  font-size: 15px;
+}
+.panel {
+  padding: 12px;
+}
+.note {
+  font-size: 11px;
+  margin-top: 8px;
+}
+.table th,
+.table td {
+  padding: 7px 10px;
+  font-size: 12px;
+}
+
+.stock-head h2 { font-size: 17px; }
+.stock-head .price { font-size: 17px; }
+.trade-btn {
+  padding: 7px 16px;
+  font-size: 13px;
+}
+.back,
+.dd-btn {
+  padding: 6px 10px;
+  font-size: 12px;
+}
+.chart-bar {
+  margin-bottom: 6px;
+}
+.trade-panel {
+  max-width: 340px;
+  padding: 14px;
+}
+.trade-panel h3 { font-size: 15px; }
+input,
+select {
+  font-size: 13px;
+}
+
+/* רשימת השוק */
+.mkt-cats {
+  padding: 6px;
+}
+.mkt-cat {
+  font-size: 12px;
+  padding: 6px 9px;
+}
+.mkt-cat small {
+  font-size: 11px;
+}
+.mkt-movers h3 {
+  font-size: 11px !important;
+  margin-bottom: 6px;
+}
+.mkt-movers-row {
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.mover {
+  padding: 8px 10px;
+  border-radius: 10px;
+}
+.mover b { font-size: 12px; }
+.mover span { font-size: 10px; }
+.mover em { font-size: 11px; }
+.mkt-search {
+  font-size: 12px !important;
+  padding: 8px 12px !important;
+}
+.mkt-thead {
+  font-size: 10px;
+  padding: 6px 12px;
+}
+.mkt-row {
+  font-size: 12px;
+  padding: 6px 12px;
+  gap: 8px;
+}
+.mkt-name b { font-size: 12px; }
+.mkt-name small { font-size: 10px; }
+.mkt-box {
+  padding: 4px 8px;
+  border-radius: 8px;
+}
+.mkt-box small { font-size: 9px; }
+.mkt-box strong { font-size: 12px; }
+.mkt-chg { font-size: 12px; }
+
+/* צ'אט */
+.chat-item,
+.chat-side .chat-item,
+.chat-row .chat-item {
+  font-size: 12px !important;
+  padding: 6px 10px !important;
+}
+.chat-section-title,
+.chat-side-title {
+  font-size: 10px;
+}
+.chat-q,
+.chat-a {
+  font-size: 12px !important;
+  line-height: 1.5 !important;
+  max-width: 70% !important;
+}
+.chat-head h2 {
+  font-size: 14px !important;
+}
+.chat-box {
+  min-height: 42px !important;
+}
+.chat-box input,
+.chat-main .chat-form input {
+  font-size: 13px !important;
+}
+.chat-send {
+  width: 32px !important;
+  height: 32px !important;
+  min-width: 32px !important;
+  max-width: 32px !important;
+}
+.chat-send svg {
+  width: 16px !important;
+  height: 16px !important;
+  min-width: 16px !important;
+}
+
+/* מסך כניסה */
+.auth-box {
+  max-width: 340px !important;
+}
+.auth-hero {
+  height: 140px;
+}
+.auth-box h1 {
+  font-size: 17px !important;
+}
+.auth-box input,
+.auth-box button:not(.link) {
+  font-size: 13px !important;
+  padding: 9px 12px !important;
+}
+
+/* תפריט ומסגרת העמוד: רק במחשב */
+@media (min-width: 701px) {
+  .nav {
+    width: 72px !important;
+    padding: 8px 6px !important;
+  }
+  .nav .navbtn {
+    font-size: 11px !important;
+    padding: 8px 2px !important;
+    border-radius: 8px !important;
+  }
+  .page {
+    padding: 12px 14px 24px !important;
+  }
+  .page {
+    margin-right: 72px !important;
+  }
+  .chat-page {
+    right: 72px !important;
+  }
+  .chat-page .chat-side {
+    width: 210px !important;
+  }
+}
