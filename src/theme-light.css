@@ -252,3 +252,20 @@ input:focus {
 .chat-box input {
   background: transparent !important;
 }
+
+/* ===== תיקונים אחרי בדיקה ===== */
+.dd-menu button {
+  color: var(--text) !important;
+}
+.dd-menu button.on {
+  color: var(--blue-2) !important;
+}
+.chat-item,
+.chat-side .chat-item,
+.chat-row .chat-item {
+  color: var(--text) !important;
+}
+.chat-item.active,
+.chat-row.on .chat-item {
+  color: var(--blue-2) !important;
+}

@@ -66,9 +66,9 @@ function Tile({ s, quotes, onOpen }) {
 const chipStyle = (on) => ({
   padding: '6px 12px',
   borderRadius: 999,
-  border: '1px solid #1f2733',
-  background: on ? '#1e3a8a' : '#0b0f14',
-  color: '#e5e7eb',
+  border: '1px solid #dbe3ee',
+  background: on ? '#1e3a8a' : '#ffffff',
+  color: on ? '#ffffff' : '#0f172a',
   cursor: 'pointer',
   fontSize: 13,
   marginLeft: 6,
@@ -137,9 +137,9 @@ export default function Market({ quotes, onOpen }) {
           marginTop: 14,
           marginBottom: 8,
           borderRadius: 10,
-          border: '1px solid #1f2733',
-          background: '#0b0f14',
-          color: '#e5e7eb',
+          border: '1px solid #dbe3ee',
+          background: '#ffffff',
+          color: '#0f172a',
           boxSizing: 'border-box',
         }}
       />
