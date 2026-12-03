@@ -4,12 +4,12 @@ import { loadPins, setPin } from './lib/pins.js';
 
 const GENERAL = { key: 'general', label: 'General' };
 const STOCKS = [
-  'AAPL', 'MSFT', 'NVDA', 'GOOGL', 'AMZN', 'META', 'AVGO', 'TSLA', 'LLY', 'JPM',
-  'V', 'XOM', 'UNH', 'MA', 'COST', 'HD', 'PG', 'JNJ', 'NFLX', 'ORCL',
-  'ABBV', 'BAC', 'KO', 'CRM', 'CVX', 'MRK', 'WMT', 'AMD', 'PEP', 'TMO',
-  'ADBE', 'LIN', 'CSCO', 'ACN', 'MCD', 'ABT', 'WFC', 'DIS', 'INTU', 'IBM',
-  'QCOM', 'GE', 'TXN', 'CAT', 'NOW', 'VZ', 'AMGN', 'UBER', 'AMAT', 'MU',
-  'INTC', 'PLTR', 'ISRG', 'BKNG', 'GS', 'T', 'COP', 'MS', 'BLK', 'SPGI',
+  'AAPL', 'MSFT', 'NVDA', 'GOOGL', 'META', 'AVGO', 'AMD', 'MU', 'INTC', 'ORCL',
+  'CRM', 'ADBE', 'NOW', 'INTU', 'IBM', 'CSCO', 'QCOM', 'TXN', 'AMAT', 'LRCX',
+  'KLAC', 'SNPS', 'CDNS', 'PLTR', 'XOM', 'CVX', 'COP', 'SLB', 'EOG', 'OXY',
+  'NEE', 'ENPH', 'FSLR', 'CEG', 'VLO', 'MPC', 'KMI', 'DUK', 'LLY', 'ABBV',
+  'MRK', 'AMGN', 'GILD', 'REGN', 'VRTX', 'BIIB', 'MRNA', 'ISRG', 'TMO', 'DHR',
+  'ABT', 'BMY', 'STRL', 'CAT', 'GE', 'URI', 'ETN', 'VMC', 'PWR', 'FIX',
 ].map((s) => ({ key: s, label: s }));
 const ALL = [GENERAL, ...STOCKS];
 

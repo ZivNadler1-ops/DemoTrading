@@ -1,29 +1,47 @@
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 
-export const SYMBOLS = [
-  'AAPL', 'MSFT', 'NVDA', 'GOOGL', 'AMZN', 'META', 'AVGO', 'TSLA', 'LLY', 'JPM',
-  'V', 'XOM', 'UNH', 'MA', 'COST', 'HD', 'PG', 'JNJ', 'NFLX', 'ORCL',
-  'ABBV', 'BAC', 'KO', 'CRM', 'CVX', 'MRK', 'WMT', 'AMD', 'PEP', 'TMO',
-  'ADBE', 'LIN', 'CSCO', 'ACN', 'MCD', 'ABT', 'WFC', 'DIS', 'INTU', 'IBM',
-  'QCOM', 'GE', 'TXN', 'CAT', 'NOW', 'VZ', 'AMGN', 'UBER', 'AMAT', 'MU',
-  'INTC', 'PLTR', 'ISRG', 'BKNG', 'GS', 'T', 'COP', 'MS', 'BLK', 'SPGI',
-];
-export const NAMES = {
-  AAPL: 'Apple', MSFT: 'Microsoft', NVDA: 'NVIDIA', GOOGL: 'Alphabet', AMZN: 'Amazon',
-  META: 'Meta', AVGO: 'Broadcom', TSLA: 'Tesla', LLY: 'Eli Lilly', JPM: 'JPMorgan',
-  V: 'Visa', XOM: 'Exxon Mobil', UNH: 'UnitedHealth', MA: 'Mastercard', COST: 'Costco',
-  HD: 'Home Depot', PG: 'Procter & Gamble', JNJ: 'Johnson & Johnson', NFLX: 'Netflix',
-  ORCL: 'Oracle', ABBV: 'AbbVie', BAC: 'Bank of America', KO: 'Coca-Cola', CRM: 'Salesforce',
-  CVX: 'Chevron', MRK: 'Merck', WMT: 'Walmart', AMD: 'AMD', PEP: 'PepsiCo',
-  TMO: 'Thermo Fisher', ADBE: 'Adobe', LIN: 'Linde', CSCO: 'Cisco', ACN: 'Accenture',
-  MCD: "McDonald's", ABT: 'Abbott', WFC: 'Wells Fargo', DIS: 'Disney', INTU: 'Intuit',
-  IBM: 'IBM', QCOM: 'Qualcomm', GE: 'GE Aerospace', TXN: 'Texas Instruments',
-  CAT: 'Caterpillar', NOW: 'ServiceNow', VZ: 'Verizon', AMGN: 'Amgen', UBER: 'Uber',
-  AMAT: 'Applied Materials', MU: 'Micron', INTC: 'Intel', PLTR: 'Palantir',
-  ISRG: 'Intuitive Surgical', BKNG: 'Booking', GS: 'Goldman Sachs', T: 'AT&T',
-  COP: 'ConocoPhillips', MS: 'Morgan Stanley', BLK: 'BlackRock', SPGI: 'S&P Global',
+// חלוקה לתחומים. הרשימה למטה היא כל המניות באתר
+export const SECTORS = {
+  'טכנולוגיה': [
+    'AAPL', 'MSFT', 'NVDA', 'GOOGL', 'META', 'AVGO', 'AMD', 'MU', 'INTC', 'ORCL',
+    'CRM', 'ADBE', 'NOW', 'INTU', 'IBM', 'CSCO', 'QCOM', 'TXN', 'AMAT', 'LRCX',
+    'KLAC', 'SNPS', 'CDNS', 'PLTR',
+  ],
+  'אנרגיה': [
+    'XOM', 'CVX', 'COP', 'SLB', 'EOG', 'OXY', 'NEE', 'ENPH', 'FSLR', 'CEG',
+    'VLO', 'MPC', 'KMI', 'DUK',
+  ],
+  'פיתוח וביוטק': [
+    'LLY', 'ABBV', 'MRK', 'AMGN', 'GILD', 'REGN', 'VRTX', 'BIIB', 'MRNA', 'ISRG',
+    'TMO', 'DHR', 'ABT', 'BMY',
+  ],
+  'תשתיות ותעשייה': [
+    'STRL', 'CAT', 'GE', 'URI', 'ETN', 'VMC', 'PWR', 'FIX',
+  ],
 };
+
+export const SYMBOLS = Object.values(SECTORS).flat();
+
+export const NAMES = {
+  AAPL: 'Apple', MSFT: 'Microsoft', NVDA: 'NVIDIA', GOOGL: 'Alphabet', META: 'Meta',
+  AVGO: 'Broadcom', AMD: 'AMD', MU: 'Micron', INTC: 'Intel', ORCL: 'Oracle',
+  CRM: 'Salesforce', ADBE: 'Adobe', NOW: 'ServiceNow', INTU: 'Intuit', IBM: 'IBM',
+  CSCO: 'Cisco', QCOM: 'Qualcomm', TXN: 'Texas Instruments', AMAT: 'Applied Materials',
+  LRCX: 'Lam Research', KLAC: 'KLA', SNPS: 'Synopsys', CDNS: 'Cadence', PLTR: 'Palantir',
+  XOM: 'Exxon Mobil', CVX: 'Chevron', COP: 'ConocoPhillips', SLB: 'SLB', EOG: 'EOG Resources',
+  OXY: 'Occidental', NEE: 'NextEra Energy', ENPH: 'Enphase', FSLR: 'First Solar',
+  CEG: 'Constellation Energy', VLO: 'Valero', MPC: 'Marathon Petroleum', KMI: 'Kinder Morgan',
+  DUK: 'Duke Energy', LLY: 'Eli Lilly', ABBV: 'AbbVie', MRK: 'Merck', AMGN: 'Amgen',
+  GILD: 'Gilead', REGN: 'Regeneron', VRTX: 'Vertex', BIIB: 'Biogen', MRNA: 'Moderna',
+  ISRG: 'Intuitive Surgical', TMO: 'Thermo Fisher', DHR: 'Danaher', ABT: 'Abbott',
+  BMY: 'Bristol-Myers Squibb', STRL: 'Sterling Infrastructure', CAT: 'Caterpillar',
+  GE: 'GE Aerospace', URI: 'United Rentals', ETN: 'Eaton', VMC: 'Vulcan Materials',
+  PWR: 'Quanta Services', FIX: 'Comfort Systems USA',
+};
+
+const ALL_SECTORS = 'הכל';
+const MOVERS_COUNT = 5;
 
 export function isMarketOpen() {
   const ny = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/New_York' }));
@@ -32,18 +50,61 @@ export function isMarketOpen() {
   return day >= 1 && day <= 5 && mins >= 570 && mins < 960;
 }
 
+function Tile({ s, quotes, onOpen }) {
+  const x = quotes[s];
+  return (
+    <button className="tab" onClick={() => onOpen(s)}>
+      <span className="tab-name">
+        {NAMES[s] || s} <small>{s}</small>
+      </span>
+      {x && <strong>${x.price.toFixed(2)}</strong>}
+      {x && <em className={x.change >= 0 ? 'pos' : 'neg'}>{x.changePct.toFixed(2)}%</em>}
+    </button>
+  );
+}
+
+const chipStyle = (on) => ({
+  padding: '6px 12px',
+  borderRadius: 999,
+  border: '1px solid #1f2733',
+  background: on ? '#1e3a8a' : '#0b0f14',
+  color: '#e5e7eb',
+  cursor: 'pointer',
+  fontSize: 13,
+  marginLeft: 6,
+  marginBottom: 6,
+});
+
+const titleStyle = {
+  margin: '18px 0 8px',
+  fontSize: 15,
+  color: '#8a94a6',
+  fontWeight: 600,
+};
+
 export default function Market({ quotes, onOpen }) {
   const headerRef = useRef(null);
   const open = isMarketOpen();
   const [query, setQuery] = useState('');
-  const q = query.trim().toLowerCase();
-  const list = SYMBOLS.filter(
-    (s) => !q || s.toLowerCase().includes(q) || (NAMES[s] || '').toLowerCase().includes(q)
-  );
+  const [sector, setSector] = useState(ALL_SECTORS);
 
   useEffect(() => {
     gsap.from(headerRef.current, { opacity: 0, y: -12, duration: 0.5, ease: 'power2.out' });
   }, []);
+
+  const q = query.trim().toLowerCase();
+  const matches = (s) =>
+    !q || s.toLowerCase().includes(q) || (NAMES[s] || '').toLowerCase().includes(q);
+
+  // המניות עם התזוזה היומית הגדולה ביותר, בלי קשר לכיוון
+  const movers = SYMBOLS.filter((s) => quotes[s]?.changePct != null)
+    .sort((a, b) => Math.abs(quotes[b].changePct) - Math.abs(quotes[a].changePct))
+    .slice(0, MOVERS_COUNT);
+
+  const groups = Object.entries(SECTORS)
+    .filter(([name]) => sector === ALL_SECTORS || sector === name)
+    .map(([name, syms]) => [name, syms.filter(matches)])
+    .filter(([, syms]) => syms.length > 0);
 
   return (
     <>
@@ -53,6 +114,18 @@ export default function Market({ quotes, onOpen }) {
           {open ? 'השוק פתוח' : 'השוק סגור'}
         </span>
       </header>
+
+      {!q && movers.length > 0 && (
+        <>
+          <h3 style={titleStyle}>הכי דרמטיות היום</h3>
+          <div className="tabs">
+            {movers.map((s) => (
+              <Tile key={'m-' + s} s={s} quotes={quotes} onOpen={onOpen} />
+            ))}
+          </div>
+        </>
+      )}
+
       <input
         className="market-search"
         placeholder="חיפוש לפי סמל או שם חברה"
@@ -61,7 +134,8 @@ export default function Market({ quotes, onOpen }) {
         style={{
           width: '100%',
           padding: '10px 14px',
-          marginBottom: 12,
+          marginTop: 14,
+          marginBottom: 8,
           borderRadius: 10,
           border: '1px solid #1f2733',
           background: '#0b0f14',
@@ -69,20 +143,29 @@ export default function Market({ quotes, onOpen }) {
           boxSizing: 'border-box',
         }}
       />
-      <div className="tabs">
-        {list.map((s) => {
-          const x = quotes[s];
-          return (
-            <button key={s} className="tab" onClick={() => onOpen(s)}>
-              <span className="tab-name">
-                {NAMES[s] || s} <small>{s}</small>
-              </span>
-              {x && <strong>${x.price.toFixed(2)}</strong>}
-              {x && <em className={x.change >= 0 ? 'pos' : 'neg'}>{x.changePct.toFixed(2)}%</em>}
-            </button>
-          );
-        })}
+
+      <div style={{ display: 'flex', flexWrap: 'wrap', marginBottom: 4 }}>
+        {[ALL_SECTORS, ...Object.keys(SECTORS)].map((name) => (
+          <button key={name} style={chipStyle(sector === name)} onClick={() => setSector(name)}>
+            {name}
+          </button>
+        ))}
       </div>
+
+      {groups.map(([name, syms]) => (
+        <div key={name}>
+          <h3 style={titleStyle}>
+            {name} <small>({syms.length})</small>
+          </h3>
+          <div className="tabs">
+            {syms.map((s) => (
+              <Tile key={s} s={s} quotes={quotes} onOpen={onOpen} />
+            ))}
+          </div>
+        </div>
+      ))}
+
+      {groups.length === 0 && <p className="note">לא נמצאו מניות</p>}
     </>
   );
 }
