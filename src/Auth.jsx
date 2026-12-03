@@ -12,7 +12,6 @@ const ERRORS = {
 export default function Auth() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
   const [mode, setMode] = useState('login');
   const [message, setMessage] = useState('');
   const [isError, setIsError] = useState(false);
@@ -46,51 +45,47 @@ export default function Auth() {
   return (
     <div dir="rtl" className="auth">
       <form className="auth-box" onSubmit={submit}>
-        <h1>{mode === 'login' ? 'כניסה' : 'הרשמה'}</h1>
+        <div className="auth-hero">
+          <img src="/banner.png" alt="Next Invest" />
+        </div>
 
-        <input
-          type="email"
-          placeholder="אימייל"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-        />
+        <div className="auth-body">
+          <h1>{mode === 'login' ? 'כניסה' : 'הרשמה'}</h1>
 
-        <div className="pw">
           <input
-            type={showPassword ? 'text' : 'password'}
+            type="email"
+            placeholder="אימייל"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
+
+          <input
+            type="password"
             placeholder="סיסמה (לפחות 6 תווים)"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
             minLength={6}
           />
+
+          <button type="submit" disabled={loading}>
+            {loading ? 'רגע...' : mode === 'login' ? 'כניסה' : 'הרשמה'}
+          </button>
+
+          {message && <p className={isError ? 'msg error' : 'msg ok'}>{message}</p>}
+
           <button
             type="button"
-            className="eye"
-            onClick={() => setShowPassword(!showPassword)}
-            aria-label={showPassword ? 'הסתר סיסמה' : 'הצג סיסמה'}
+            className="link"
+            onClick={() => {
+              setMode(mode === 'login' ? 'signup' : 'login');
+              setMessage('');
+            }}
           >
-            {showPassword ? '🙈' : '👁'}
+            {mode === 'login' ? 'אין לך חשבון? הירשם' : 'יש לך חשבון? היכנס'}
           </button>
         </div>
-
-        <button type="submit" disabled={loading}>
-          {loading ? 'רגע...' : mode === 'login' ? 'כניסה' : 'הרשמה'}
-        </button>
-
-        {message && <p className={isError ? 'msg error' : 'msg ok'}>{message}</p>}
-
-        <button
-          type="button"
-          className="link"
-          onClick={() => {
-            setMode(mode === 'login' ? 'signup' : 'login');
-            setMessage('');
-          }}
-        >
-          {mode === 'login' ? 'אין לך חשבון? הירשם' : 'יש לך חשבון? היכנס'}
-        </button>
       </form>
     </div>
   );

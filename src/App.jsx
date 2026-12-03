@@ -9,6 +9,8 @@ import { supabase } from './lib/supabase';
 import './index.css';
 
 const POLL_MS = 15000;
+// נקבע פעם אחת בטעינת הדף (גם בפיתוח, כש-React מריץ אפקטים פעמיים)
+let freshLoad = null;
 
 export default function App() {
   const [session, setSession] = useState(null);
@@ -30,12 +32,31 @@ export default function App() {
     if (selected) localStorage.setItem('selected', selected);
   }, [selected]);
 
+  // פתיחה ראשונה של האתר = מסך כניסה. רענון באותה לשונית שומר על הכניסה
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      setSession(data.session);
-      setChecking(false);
+    if (freshLoad === null) {
+      try {
+        freshLoad = !sessionStorage.getItem('visited');
+        sessionStorage.setItem('visited', '1');
+      } catch {
+        freshLoad = true;
+      }
+    }
+    const { data: sub } = supabase.auth.onAuthStateChange((event, s) => {
+      if (event === 'INITIAL_SESSION') return;
+      setSession(s);
     });
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, s) => setSession(s));
+    if (freshLoad) {
+      supabase.auth.signOut({ scope: 'local' }).finally(() => {
+        setSession(null);
+        setChecking(false);
+      });
+    } else {
+      supabase.auth.getSession().then(({ data }) => {
+        setSession(data.session);
+        setChecking(false);
+      });
+    }
     return () => sub.subscription.unsubscribe();
   }, []);
 
