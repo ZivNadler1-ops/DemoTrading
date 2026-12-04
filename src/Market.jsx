@@ -25,7 +25,7 @@ export const SYMBOLS = Object.values(SECTORS).flat();
 
 export const NAMES = {
   AAPL: 'Apple', MSFT: 'Microsoft', NVDA: 'NVIDIA', GOOGL: 'Alphabet', META: 'Meta',
-  AVGO: 'Broadcom', AMD: 'AMD', MU: 'Micron', INTC: 'Intel', ORCL: 'Oracle',
+  AVGO: 'Broadcom', AMD: 'Advanced Micro Devices', MU: 'Micron', INTC: 'Intel', ORCL: 'Oracle',
   CRM: 'Salesforce', ADBE: 'Adobe', NOW: 'ServiceNow', INTU: 'Intuit', IBM: 'IBM',
   CSCO: 'Cisco', QCOM: 'Qualcomm', TXN: 'Texas Instruments', AMAT: 'Applied Materials',
   LRCX: 'Lam Research', KLAC: 'KLA', SNPS: 'Synopsys', CDNS: 'Cadence', PLTR: 'Palantir',

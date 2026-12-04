@@ -256,7 +256,7 @@ export default function History({ userId }) {
                 <section key={g.id} className="ph-group">
                   <div className="ph-group-head">
                     <span>
-                      <b>{g.symbol}</b> · {NAMES[g.symbol] || g.symbol}
+                      <b>{NAMES[g.symbol] || g.symbol}</b>
                     </span>
                     <small className={g.closedAt ? '' : 'ph-open'}>
                       {g.closedAt ? 'פוזיציה סגורה' : `פוזיציה פתוחה · ${g.shares} מניות · נפתחה ${dateOnly(g.openAt)}`}
