@@ -55,6 +55,9 @@ function PositionModal({ row, onClose, onChanged, onSell }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const price = Number(row.price);
+  const [qty, setQty] = useState(Number(row.shares));
+  const [tradeErr, setTradeErr] = useState('');
+  const [tradeBusy, setTradeBusy] = useState(false);
 
   // נתוני הפוזיציה: כמה הושקע בהתחלה, מה השווי עכשיו, והרווח או ההפסד נטו
   const shares = Number(row.shares);
@@ -98,6 +101,28 @@ function PositionModal({ row, onClose, onChanged, onSell }) {
       cancelled = true;
     };
   }, [row.symbol, row.user_id]);
+
+  const sellQty = Math.min(Math.max(1, Number(qty) || 0), Number(row.shares));
+  const sellValue = sellQty * price;
+
+  async function sell() {
+    setTradeErr('');
+    setTradeBusy(true);
+    const { error: err } = await supabase.rpc('place_trade', {
+      p_symbol: row.symbol,
+      p_side: 'sell',
+      p_shares: sellQty,
+      p_price: price,
+      p_stop: null,
+      p_take: null,
+    });
+    setTradeBusy(false);
+    if (err) {
+      setTradeErr(err.message);
+      return;
+    }
+    onChanged();
+  }
 
   async function save() {
     setError('');
@@ -154,14 +179,12 @@ function PositionModal({ row, onClose, onChanged, onSell }) {
         {error && <p className="error">{error}</p>}
 
         <div className="row-btns">
-          <button className="ghost" onClick={onSell}>מכור</button>
           <button onClick={save} disabled={busy}>
             {busy ? 'שומר...' : 'שמור יעדים'}
           </button>
         </div>
         </div>
         <aside className="pos-side">
-          <h4>סיכום פוזיציה</h4>
           <div className="pos-stat">
             <span>הושקע בהתחלה</span>
             <strong>{money(invested)}</strong>
@@ -177,6 +200,33 @@ function PositionModal({ row, onClose, onChanged, onSell }) {
               {money(netPnl)}
             </strong>
             <small className={netPnl >= 0 ? 'pos' : 'neg'}>{netPct.toFixed(2)}%</small>
+          </div>
+
+          <div className="ticket">
+            <h4>מכירה</h4>
+            <div className="qty">
+              <button onClick={() => setQty(Math.max(1, sellQty - 1))}>−</button>
+              <input
+                type="number"
+                min="1"
+                max={shares}
+                value={qty}
+                onChange={(e) => setQty(e.target.value)}
+              />
+              <button onClick={() => setQty(Math.min(shares, sellQty + 1))}>+</button>
+            </div>
+            <div className="ticket-line">
+              <span>מניות למכירה</span>
+              <strong>{sellQty} מתוך {shares}</strong>
+            </div>
+            <div className="ticket-line">
+              <span>שווי המכירה</span>
+              <strong>{money(sellValue)}</strong>
+            </div>
+            {tradeErr && <p className="error">{tradeErr}</p>}
+            <button className="submit" onClick={sell} disabled={tradeBusy}>
+              {tradeBusy ? 'מבצע...' : 'בצע מכירה'}
+            </button>
           </div>
         </aside>
       </div>
