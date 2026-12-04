@@ -1550,3 +1550,22 @@ select {
     grid-template-columns: 1fr;
   }
 }
+
+/* ===== שמות משתנים שחסרו (חלון הפוזיציה משתמש בהם) ===== */
+:root {
+  --border: #e1e7f0;
+  --blue-2: #1d5fd6;
+  --blue: #1d5fd6;
+}
+.pm-tab {
+  background: transparent !important;
+  color: #6b7a90 !important;
+}
+.pm-tab.on {
+  background: #1d5fd6 !important;
+  color: #ffffff !important;
+}
+.pm-btn {
+  background: #1d5fd6 !important;
+  color: #ffffff !important;
+}
