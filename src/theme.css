@@ -2387,12 +2387,18 @@ select {
   height: 24px;
 }
 
-/* ===== מסך כניסה: באנר שקוף על רקע לבן ===== */
+/* ===== מסך כניסה: רקע הבאנר על כל הכרטיס, והלוגו מעליו ===== */
 .auth-hero {
-  padding: 16px 12px 0 !important;
-  background: #ffffff !important;
+  height: 210px !important;
+  padding: 0 !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: url('/auth-bg.jpg') center / cover no-repeat !important;
 }
 .auth-hero img {
+  width: 80%;
+  height: auto;
   padding: 0;
   -webkit-mask-image: none;
   mask-image: none;
