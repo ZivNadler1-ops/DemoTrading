@@ -52,6 +52,28 @@ export function isMarketOpen() {
 
 const pctText = (p) => (p >= 0 ? '+' : '') + p.toFixed(2) + '%';
 
+// לוגו של מניה. אם אין תמונה, מוצגות שתי אותיות של הסמל
+export function Logo({ symbol, size = 36 }) {
+  const [failed, setFailed] = useState(false);
+  const style = { width: size, height: size };
+  if (failed) {
+    return (
+      <i className="logo-fallback" style={style}>
+        {symbol.slice(0, 2)}
+      </i>
+    );
+  }
+  return (
+    <img
+      className="logo-img"
+      src={`https://financialmodelingprep.com/image-stock/${symbol}.png`}
+      alt={symbol}
+      style={style}
+      onError={() => setFailed(true)}
+    />
+  );
+}
+
 export default function Market({ quotes, onOpen }) {
   const headerRef = useRef(null);
   const open = isMarketOpen();
@@ -136,7 +158,7 @@ export default function Market({ quotes, onOpen }) {
             return (
               <div key={s} className="mkt-row" role="button" tabIndex={0} onClick={() => onOpen(s)}>
                 <span className="mkt-name">
-                  <i className="mkt-logo">{s.slice(0, 2)}</i>
+                  <Logo symbol={s} size={38} />
                   <span className="mkt-text">
                     <b>{NAMES[s] || s}</b>
                     <small>{s}</small>

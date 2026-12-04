@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createChart, CandlestickSeries, BarSeries, LineSeries, AreaSeries } from 'lightweight-charts';
 import TradePanel from './TradePanel';
-import { NAMES } from './Market';
+import { NAMES, Logo } from './Market';
 import StockChat from './StockChat';
 import { supabase } from './lib/supabase';
 
@@ -133,10 +133,11 @@ function Dropdown({ label, current, options, onChange }) {
   return (
     <div className="dd">
       <button className="dd-btn" onClick={() => setOpen(!open)}>
-        {label}: {currentLabel} ▾
+        {currentLabel} ▾
       </button>
       {open && (
         <div className="dd-menu">
+          <div className="dd-title">{label}</div>
           {options.map((o) => (
             <button
               key={o.value}
@@ -169,6 +170,26 @@ export default function StockPage({ symbol, quote, userId, onBack, onTraded }) {
   const [range, setRange] = useState(365);
   const [type, setType] = useState('candle');
   const [tradeOpen, setTradeOpen] = useState(false);
+  // תצוגה קטנה: הכפתור מסחר והבוט עוברים לצד הגרף
+  const [compact, setCompact] = useState(() => {
+    try {
+      return localStorage.getItem('chartCompact') === '1';
+    } catch {
+      return false;
+    }
+  });
+
+  function toggleCompact() {
+    setCompact((v) => {
+      const next = !v;
+      try {
+        localStorage.setItem('chartCompact', next ? '1' : '0');
+      } catch {
+        // אם אין שמירה בדפדפן, פשוט לא נזכור את הבחירה
+      }
+      return next;
+    });
+  }
   const [loading, setLoading] = useState(false);
   // undefined = עדיין נטען, null = אין פוזיציה, Date = מתי נפתחה
   const [entry, setEntry] = useState(undefined);
@@ -362,49 +383,62 @@ export default function StockPage({ symbol, quote, userId, onBack, onTraded }) {
   }, [quote, tf, type, symbol, effDays]);
 
   return (
-    <div>
+    <div className={'stock-page' + (compact ? ' is-compact' : '')}>
       <button className="back" onClick={onBack}>חזרה לשוק</button>
 
-      <div className="stock-head">
-        <h2>{NAMES[symbol] || symbol} ({symbol})</h2>
-        {quote && (
-          <span className="price">
-            ${quote.price.toFixed(2)}{' '}
-            <span className={quote.change >= 0 ? 'pos' : 'neg'}>
-              {quote.change >= 0 ? '+' : ''}
-              {quote.change.toFixed(2)} ({quote.changePct.toFixed(2)}%)
-            </span>
-          </span>
-        )}
-        <button className="trade-btn" onClick={() => setTradeOpen(true)}>מסחר</button>
+      <div className="stock-grid">
+        <div className="stock-main">
+          <div className="stock-head">
+            <div className="stock-title">
+              <Logo symbol={symbol} size={34} />
+              <h2>{NAMES[symbol] || symbol} ({symbol})</h2>
+            </div>
+            {quote && (
+              <span className="price">
+                ${quote.price.toFixed(2)}{' '}
+                <span className={quote.change >= 0 ? 'pos' : 'neg'}>
+                  {quote.change >= 0 ? '+' : ''}
+                  {quote.change.toFixed(2)} ({quote.changePct.toFixed(2)}%)
+                </span>
+              </span>
+            )}
+            <button className="trade-btn head-trade" onClick={() => setTradeOpen(true)}>מסחר</button>
+            <button className="view-btn" onClick={toggleCompact}>
+              {compact ? 'הגדל' : 'הקטן'}
+            </button>
+          </div>
+
+          <div className="chart-bar">
+            <Dropdown
+              label="מסגרת"
+              current={tf}
+              options={frameOptions}
+              onChange={(v) => setTf(v)}
+            />
+            <Dropdown
+              label="טווח"
+              current={range}
+              options={rangeOptions}
+              onChange={(v) => setRange(v)}
+            />
+            <Dropdown label="סוג גרף" current={type} options={TYPE_OPTIONS} onChange={setType} />
+          </div>
+
+          <div className="chart-wrap">
+            {loading && <p className="note">טוען נתונים...</p>}
+            <div ref={chartRef} dir="ltr" className="chart" />
+          </div>
+
+          <p className="note">
+            הנתונים מ-Alpaca מתעכבים ב-15 דקות (בתוכנית החינמית). המחיר האחרון מתעדכן כל 15 שניות בשעות המסחר.
+          </p>
+        </div>
+
+        <aside className="stock-side">
+          <button className="trade-btn side-trade" onClick={() => setTradeOpen(true)}>מסחר</button>
+          <StockChat key={symbol} symbol={symbol} quote={quote} />
+        </aside>
       </div>
-
-      <div className="chart-bar">
-        <Dropdown
-          label="מסגרת"
-          current={tf}
-          options={frameOptions}
-          onChange={(v) => setTf(v)}
-        />
-        <Dropdown
-          label="טווח"
-          current={range}
-          options={rangeOptions}
-          onChange={(v) => setRange(v)}
-        />
-        <Dropdown label="סוג גרף" current={type} options={TYPE_OPTIONS} onChange={setType} />
-      </div>
-
-      <div className="chart-wrap">
-        {loading && <p className="note">טוען נתונים...</p>}
-        <div ref={chartRef} dir="ltr" className="chart" />
-      </div>
-
-      <p className="note">
-        הנתונים מ-Alpaca מתעכבים ב-15 דקות (בתוכנית החינמית). המחיר האחרון מתעדכן כל 15 שניות בשעות המסחר.
-      </p>
-
-      <StockChat key={symbol} symbol={symbol} quote={quote} />
 
       {tradeOpen && (
         <TradePanel
