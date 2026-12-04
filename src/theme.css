@@ -992,3 +992,118 @@ select {
     grid-template-columns: 1fr;
   }
 }
+
+/* ===== עמוד מניה: סידור סופי ===== */
+.stock-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 14px 18px;
+  margin: 0 0 12px;
+}
+.stock-head .stock-title h2 {
+  font-size: 20px !important;
+  margin: 0 !important;
+  line-height: 1.2;
+}
+.stock-head .stock-title small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 2px;
+}
+.stock-head .price {
+  font-size: 22px;
+  margin: 0 !important;
+  white-space: nowrap;
+}
+.stock-head .head-trade {
+  margin-inline-start: auto !important;
+  padding: 9px 26px;
+}
+.chart-card {
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 12px;
+  position: relative;
+}
+.chart-card .chart-bar {
+  background: none !important;
+  border: none !important;
+  padding: 0 0 10px !important;
+  margin: 0 !important;
+  justify-content: flex-start !important;
+  gap: 8px !important;
+}
+.chart-wrap {
+  position: relative;
+  background: none !important;
+  border: none !important;
+  padding: 0 !important;
+}
+.ico-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: #ffffff;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+}
+.ico-btn:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+.chart-ico {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 5;
+}
+.side-ico {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 5;
+  display: none;
+}
+.is-compact .side-ico {
+  display: flex;
+}
+.chat-card {
+  position: relative;
+}
+.chat-card .panel.chat {
+  margin: 0;
+}
+.dd-menu {
+  left: 0 !important;
+  right: auto !important;
+  min-width: 170px;
+  z-index: 40;
+}
+.stock-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+  align-items: start;
+}
+.is-compact .stock-grid {
+  grid-template-columns: minmax(0, 1fr) 320px;
+}
+@media (max-width: 700px) {
+  .is-compact .stock-grid {
+    grid-template-columns: 1fr;
+  }
+  .side-ico {
+    display: none !important;
+  }
+}

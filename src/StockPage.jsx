@@ -126,13 +126,31 @@ function makeSeries(chart, type) {
   });
 }
 
-function Dropdown({ label, current, options, onChange }) {
-  const [open, setOpen] = useState(false);
+const ICON_SHRINK = (
+  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <polyline points="4 14 10 14 10 20" />
+    <polyline points="20 10 14 10 14 4" />
+    <line x1="14" y1="10" x2="21" y2="3" />
+    <line x1="3" y1="21" x2="10" y2="14" />
+  </svg>
+);
+
+const ICON_EXPAND = (
+  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <polyline points="15 3 21 3 21 9" />
+    <polyline points="9 21 3 21 3 15" />
+    <line x1="21" y1="3" x2="14" y2="10" />
+    <line x1="3" y1="21" x2="10" y2="14" />
+  </svg>
+);
+
+function Dropdown({ label, current, options, onChange, openKey, setOpenKey }) {
+  const open = openKey === label;
   const currentLabel = options.find((o) => o.value === current)?.label ?? '';
 
   return (
     <div className="dd">
-      <button className="dd-btn" onClick={() => setOpen(!open)}>
+      <button className="dd-btn" onClick={() => setOpenKey(open ? null : label)}>
         {currentLabel} ▾
       </button>
       {open && (
@@ -147,7 +165,7 @@ function Dropdown({ label, current, options, onChange }) {
               onClick={() => {
                 if (o.disabled) return;
                 onChange(o.value);
-                setOpen(false);
+                setOpenKey(null);
               }}
             >
               {o.label}
@@ -178,6 +196,8 @@ export default function StockPage({ symbol, quote, userId, onBack, onTraded }) {
       return false;
     }
   });
+
+  const [openDd, setOpenDd] = useState(null);
 
   function toggleCompact() {
     setCompact((v) => {
@@ -386,47 +406,63 @@ export default function StockPage({ symbol, quote, userId, onBack, onTraded }) {
     <div className={'stock-page' + (compact ? ' is-compact' : '')}>
       <button className="back" onClick={onBack}>חזרה לשוק</button>
 
+      <div className="stock-head">
+        <div className="stock-title">
+          <Logo symbol={symbol} size={36} />
+          <div>
+            <h2>{NAMES[symbol] || symbol}</h2>
+            <small>{symbol}</small>
+          </div>
+        </div>
+        {quote && (
+          <span className="price">
+            ${quote.price.toFixed(2)}{' '}
+            <span className={quote.change >= 0 ? 'pos' : 'neg'}>
+              {quote.change >= 0 ? '+' : ''}
+              {quote.change.toFixed(2)} ({quote.changePct.toFixed(2)}%)
+            </span>
+          </span>
+        )}
+        <button className="trade-btn head-trade" onClick={() => setTradeOpen(true)}>מסחר</button>
+      </div>
+
       <div className="stock-grid">
         <div className="stock-main">
-          <div className="stock-head">
-            <div className="stock-title">
-              <Logo symbol={symbol} size={34} />
-              <h2>{NAMES[symbol] || symbol} ({symbol})</h2>
+          <div className="chart-card">
+            <div className="chart-bar">
+              <Dropdown
+                label="מסגרת"
+                current={tf}
+                options={frameOptions}
+                onChange={(v) => setTf(v)}
+                openKey={openDd}
+                setOpenKey={setOpenDd}
+              />
+              <Dropdown
+                label="טווח"
+                current={range}
+                options={rangeOptions}
+                onChange={(v) => setRange(v)}
+                openKey={openDd}
+                setOpenKey={setOpenDd}
+              />
+              <Dropdown
+                label="סוג גרף"
+                current={type}
+                options={TYPE_OPTIONS}
+                onChange={setType}
+                openKey={openDd}
+                setOpenKey={setOpenDd}
+              />
             </div>
-            {quote && (
-              <span className="price">
-                ${quote.price.toFixed(2)}{' '}
-                <span className={quote.change >= 0 ? 'pos' : 'neg'}>
-                  {quote.change >= 0 ? '+' : ''}
-                  {quote.change.toFixed(2)} ({quote.changePct.toFixed(2)}%)
-                </span>
-              </span>
-            )}
-            <button className="trade-btn head-trade" onClick={() => setTradeOpen(true)}>מסחר</button>
-            <button className="view-btn" onClick={toggleCompact}>
-              {compact ? 'הגדל' : 'הקטן'}
-            </button>
-          </div>
 
-          <div className="chart-bar">
-            <Dropdown
-              label="מסגרת"
-              current={tf}
-              options={frameOptions}
-              onChange={(v) => setTf(v)}
-            />
-            <Dropdown
-              label="טווח"
-              current={range}
-              options={rangeOptions}
-              onChange={(v) => setRange(v)}
-            />
-            <Dropdown label="סוג גרף" current={type} options={TYPE_OPTIONS} onChange={setType} />
-          </div>
-
-          <div className="chart-wrap">
-            {loading && <p className="note">טוען נתונים...</p>}
-            <div ref={chartRef} dir="ltr" className="chart" />
+            <div className="chart-wrap">
+              <button className="ico-btn chart-ico" onClick={toggleCompact} aria-label="הקטן או הגדל">
+                {compact ? ICON_EXPAND : ICON_SHRINK}
+              </button>
+              {loading && <p className="note">טוען נתונים...</p>}
+              <div ref={chartRef} dir="ltr" className="chart" />
+            </div>
           </div>
 
           <p className="note">
@@ -435,8 +471,12 @@ export default function StockPage({ symbol, quote, userId, onBack, onTraded }) {
         </div>
 
         <aside className="stock-side">
-          <button className="trade-btn side-trade" onClick={() => setTradeOpen(true)}>מסחר</button>
-          <StockChat key={symbol} symbol={symbol} quote={quote} />
+          <div className="chat-card">
+            <button className="ico-btn side-ico" onClick={toggleCompact} aria-label="הגדל">
+              {ICON_EXPAND}
+            </button>
+            <StockChat key={symbol} symbol={symbol} quote={quote} />
+          </div>
         </aside>
       </div>
 
