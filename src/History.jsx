@@ -224,7 +224,7 @@ export default function History({ userId }) {
           <strong>{allCloses.length}</strong>
         </div>
         <div>
-          <span>רווח הפסד נטו מסגירות</span>
+          <span>רווח / הפסד נטו מסגירות</span>
           <strong className={closedPnl >= 0 ? 'pos' : 'neg'}>
             {closedPnl >= 0 ? '+' : ''}
             {money(closedPnl)}
@@ -244,7 +244,7 @@ export default function History({ userId }) {
             <>
               <div className="ph-head">
                 <span>סוג</span>
-                <span>רווח הפסד נטו</span>
+                <span>רווח / הפסד נטו</span>
                 <span>שווי</span>
                 <span>שער פתיחה / שער סגירה</span>
                 <span>זמן</span>
@@ -363,7 +363,7 @@ export default function History({ userId }) {
               <>
                 <div className="ph-kpis">
                   <div>
-                    <span>רווח הפסד נטו</span>
+                    <span>רווח / הפסד נטו</span>
                     <strong className={selected.pnl >= 0 ? 'pos' : 'neg'}>
                       {selected.pnl >= 0 ? '+' : ''}
                       {money(selected.pnl)}
