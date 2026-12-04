@@ -53,7 +53,7 @@ function PositionModal({ row, onClose, onChanged }) {
   const [chartReady, setChartReady] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [side, setSide] = useState('sell');
+  const [side, setSide] = useState('buy');
   const [qty, setQty] = useState(1);
   const [tradeErr, setTradeErr] = useState('');
   const [tradeBusy, setTradeBusy] = useState(false);
@@ -65,7 +65,7 @@ function PositionModal({ row, onClose, onChanged }) {
   const netPnl = currentValue - invested;
   const netPct = invested > 0 ? (netPnl / invested) * 100 : 0;
 
-  // כמות בקופסת המסחר. במכירה לא אפשר למכור יותר ממה שיש
+  // במכירה אי אפשר למכור יותר ממה שיש בהחזקה
   const typed = Math.max(1, Math.floor(Number(qty) || 0));
   const tradeShares = side === 'sell' ? Math.min(typed, shares) : typed;
   const tradeValue = tradeShares * price;
@@ -112,7 +112,7 @@ function PositionModal({ row, onClose, onChanged }) {
     setTradeErr('');
   }
 
-  // קנייה מוסיפה לאותה פוזיציה ושומרת על הסטופ והטייק הקיימים. מכירה סוגרת חלק מהמניות
+  // קנייה מוסיפה לאותה פוזיציה ושומרת את הסטופ והטייק הקיימים. מכירה מוכרת את הכמות שנבחרה
   async function trade() {
     setTradeErr('');
     setTradeBusy(true);
@@ -160,64 +160,84 @@ function PositionModal({ row, onClose, onChanged }) {
 
   return (
     <div className="overlay" onClick={onClose}>
-      <div className="pos-modal" onClick={(e) => e.stopPropagation()}>
-        <div className="pos-main">
-          <header>
+      <div className="pm-modal" onClick={(e) => e.stopPropagation()}>
+        <div className="pm-main">
+          <div className="pm-head">
             <h3>{row.symbol}</h3>
-            <button className="back" onClick={onClose}>סגור</button>
-          </header>
+            <button className="pm-close" onClick={onClose}>סגור</button>
+          </div>
 
-          <div className="info">
-            <div><span>כמות</span><strong>{shares}</strong></div>
-            <div><span>מחיר ממוצע</span><strong>{money(row.avg_price)}</strong></div>
-            <div><span>מחיר נוכחי</span><strong>{money(price)}</strong></div>
+          <div className="pm-info">
+            <div>
+              <span>כמות</span>
+              <strong>{shares}</strong>
+            </div>
+            <div>
+              <span>מחיר ממוצע</span>
+              <strong>{money(row.avg_price)}</strong>
+            </div>
+            <div>
+              <span>מחיר נוכחי</span>
+              <strong>{money(price)}</strong>
+            </div>
           </div>
 
           {chartReady && <PositionChart bars={bars} avgPrice={Number(row.avg_price)} />}
 
-          <div className="tgt-row">
-            <label className="tgt">
-              <span>סטופ לוס (ריק = בלי)</span>
+          <div className="pm-tgts">
+            <label className="pm-tgt">
+              <span>
+                סטופ לוס <small>(ריק = בלי)</small>
+              </span>
               <input type="number" step="0.01" value={stop} onChange={(e) => setStop(e.target.value)} />
             </label>
-            <label className="tgt">
-              <span>טייק פרופיט (ריק = בלי)</span>
+            <label className="pm-tgt">
+              <span>
+                טייק פרופיט <small>(ריק = בלי)</small>
+              </span>
               <input type="number" step="0.01" value={take} onChange={(e) => setTake(e.target.value)} />
             </label>
           </div>
 
           {error && <p className="error">{error}</p>}
 
-          <div className="row-btns">
-            <button onClick={save} disabled={busy}>
-              {busy ? 'שומר...' : 'שמור יעדים'}
-            </button>
-          </div>
+          <button className="pm-btn" onClick={save} disabled={busy}>
+            {busy ? 'שומר...' : 'שמור יעדים'}
+          </button>
         </div>
 
-        <aside className="pos-side">
-          <div className="pos-stat">
+        <aside className="pm-side">
+          <div className="pm-stat">
             <span>השקעה התחלתית</span>
             <strong>{money(invested)}</strong>
           </div>
-          <div className="pos-stat">
+          <div className="pm-stat">
             <span>שווי נוכחי</span>
             <strong>{money(currentValue)}</strong>
           </div>
-          <div className="pos-stat">
+          <div className="pm-stat">
             <span>רווח נטו</span>
             <strong className={netPnl >= 0 ? 'pos' : 'neg'}>
               {netPnl >= 0 ? '+' : ''}
-              {money(netPnl)} ({netPct.toFixed(2)}%)
+              {money(netPnl)}
             </strong>
+            <small className={netPnl >= 0 ? 'pos' : 'neg'}>
+              {netPct >= 0 ? '+' : ''}
+              {netPct.toFixed(2)}%
+            </small>
           </div>
 
-          <div className="ticket">
-            <div className="seg">
-              <button className={side === 'buy' ? 'on-buy' : ''} onClick={() => pickSide('buy')}>קנייה</button>
-              <button className={side === 'sell' ? 'on-sell' : ''} onClick={() => pickSide('sell')}>מכירה</button>
+          <div className="pm-ticket">
+            <div className="pm-tabs">
+              <button className={'pm-tab' + (side === 'buy' ? ' on' : '')} onClick={() => pickSide('buy')}>
+                קנייה
+              </button>
+              <button className={'pm-tab' + (side === 'sell' ? ' on' : '')} onClick={() => pickSide('sell')}>
+                מכירה
+              </button>
             </div>
-            <div className="qty">
+
+            <div className="pm-qty">
               <button onClick={() => setQty(Math.max(1, tradeShares - 1))}>−</button>
               <input
                 type="number"
@@ -228,16 +248,19 @@ function PositionModal({ row, onClose, onChanged }) {
               />
               <button onClick={() => setQty(tradeShares + 1)}>+</button>
             </div>
-            <div className="ticket-line">
+
+            <div className="pm-line">
               <span>מספר מניות</span>
               <strong>{tradeShares}</strong>
             </div>
-            <div className="ticket-line">
-              <span>שווי העסקה</span>
+            <div className="pm-line">
+              <span>שווי העסקה המשוער</span>
               <strong>{money(tradeValue)}</strong>
             </div>
+
             {tradeErr && <p className="error">{tradeErr}</p>}
-            <button className="submit" onClick={trade} disabled={tradeBusy}>
+
+            <button className="pm-btn" onClick={trade} disabled={tradeBusy}>
               {tradeBusy ? 'מבצע...' : side === 'buy' ? 'בצע קנייה' : 'בצע מכירה'}
             </button>
           </div>
