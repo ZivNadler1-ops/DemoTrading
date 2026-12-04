@@ -2228,3 +2228,49 @@ select {
 .ph-seg button {
   min-width: 96px;
 }
+
+/* ===== היסטוריה: פוזיציה מלוכדת (קניות וסגירות ביחד) ===== */
+.ph-group {
+  position: relative;
+  border-bottom: 1px solid var(--border);
+}
+.ph-group:last-child {
+  border-bottom: none;
+}
+.ph-group::before {
+  content: '';
+  position: absolute;
+  top: 44px;
+  bottom: 14px;
+  inset-inline-start: 8px;
+  width: 3px;
+  border-radius: 3px;
+  background: #1d5fd6;
+  opacity: 0.35;
+}
+.ph-group-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 18px 10px 22px;
+  background: #f8fafd;
+  font-size: 13px;
+  color: var(--muted);
+  flex-wrap: wrap;
+}
+.ph-group-head b {
+  color: var(--text);
+  font-size: 14px;
+}
+.ph-group-head .ph-open {
+  color: #16a34a;
+  font-weight: 600;
+}
+.ph-group .ph-row {
+  border-top: 1px dashed #e1e7f0;
+  padding-inline-start: 26px;
+}
+.ph-group .ph-row:first-of-type {
+  border-top: none;
+}

@@ -16,6 +16,9 @@ const dateTime = (iso) =>
     minute: '2-digit',
   });
 
+const dateOnly = (iso) =>
+  new Date(iso).toLocaleDateString('he-IL', { day: '2-digit', month: '2-digit', year: 'numeric' });
+
 const REASON_LABEL = { manual: 'סגירה ידנית', take: 'טייק פרופיט', stop: 'סטופ לוס' };
 
 // סיבת הסגירה נשמרת בדפדפן ברגע שהמערכת סוגרת לבד (סטופ לוס או טייק פרופיט)
@@ -45,36 +48,52 @@ function findReason(reasons, symbol, iso) {
   return hit ? hit.reason : 'manual';
 }
 
-// סגירות: כל מכירה נסגרת מול מחיר הכניסה הממוצע של הפוזיציה
-function buildClosed(trades, reasons) {
+// בונה פוזיציות: כל פוזיציה מתחילה בקנייה שפותחת אותה ונסגרת כשהכמות חוזרת לאפס.
+// כל קנייה והוספה ומכירה שייכות לפוזיציה שלה, כך שהן תמיד מסודרות ביחד
+function buildPositions(trades, reasons) {
   const asc = [...trades].sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
-  const pos = {};
-  const out = [];
+  const open = {};
+  const all = [];
 
   for (const t of asc) {
     const sym = t.symbol;
     const sh = Number(t.shares ?? t.qty ?? 0);
     const pr = Number(t.price ?? 0);
-    if (!pos[sym]) pos[sym] = { shares: 0, cost: 0, openAt: null };
-    const p = pos[sym];
+    const key = String(t.id ?? `${t.created_at}-${sym}-${all.length}`);
 
     if (t.side === 'buy') {
-      if (p.shares <= 0) {
-        p.shares = 0;
-        p.cost = 0;
-        p.openAt = t.created_at;
+      let p = open[sym];
+      if (!p) {
+        p = { id: key, symbol: sym, openAt: t.created_at, closedAt: null, shares: 0, cost: 0, events: [] };
+        open[sym] = p;
+        all.push(p);
       }
+      p.events.push({
+        type: 'buy',
+        key,
+        symbol: sym,
+        at: t.created_at,
+        shares: sh,
+        price: pr,
+        total: sh * pr,
+        opening: p.events.length === 0,
+        raw: t,
+      });
       p.shares += sh;
       p.cost += sh * pr;
-    } else if (t.side === 'sell' && p.shares > 0) {
+    } else if (t.side === 'sell') {
+      const p = open[sym];
+      if (!p || p.shares <= 0) continue;
       const sellSh = Math.min(sh, p.shares);
       const avg = p.cost / p.shares;
       const remaining = p.shares - sellSh;
-      out.push({
-        key: String(t.id ?? `${t.created_at}-${sym}-${out.length}`),
+      p.events.push({
+        type: 'close',
+        key,
         symbol: sym,
-        openAt: p.openAt,
+        at: t.created_at,
         closeAt: t.created_at,
+        openAt: p.openAt,
         shares: sellSh,
         avg,
         close: pr,
@@ -91,43 +110,15 @@ function buildClosed(trades, reasons) {
       if (remaining <= 0) {
         p.shares = 0;
         p.cost = 0;
+        p.closedAt = t.created_at;
+        open[sym] = null;
       }
     }
   }
 
-  return out.sort((a, b) => new Date(b.closeAt) - new Date(a.closeAt));
-}
-
-// קניות: כל קנייה, עם סימון אם היא פתחה פוזיציה חדשה או הוסיפה לפוזיציה קיימת
-function buildBuys(trades) {
-  const asc = [...trades].sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
-  const shares = {};
-  const out = [];
-
-  for (const t of asc) {
-    const sym = t.symbol;
-    const sh = Number(t.shares ?? t.qty ?? 0);
-    const pr = Number(t.price ?? 0);
-    if (shares[sym] === undefined) shares[sym] = 0;
-
-    if (t.side === 'buy') {
-      out.push({
-        key: String(t.id ?? `${t.created_at}-${sym}-${out.length}`),
-        symbol: sym,
-        at: t.created_at,
-        shares: sh,
-        price: pr,
-        total: sh * pr,
-        opening: shares[sym] <= 0,
-        raw: t,
-      });
-      shares[sym] += sh;
-    } else if (t.side === 'sell') {
-      shares[sym] = Math.max(0, shares[sym] - sh);
-    }
-  }
-
-  return out.sort((a, b) => new Date(b.at) - new Date(a.at));
+  return all
+    .map((p) => ({ ...p, events: p.events.sort((a, b) => new Date(b.at) - new Date(a.at)) }))
+    .sort((a, b) => new Date(b.openAt) - new Date(a.openAt));
 }
 
 function Chevron() {
@@ -181,23 +172,30 @@ export default function History({ userId }) {
     };
   }, [userId]);
 
-  const closes = useMemo(() => buildClosed(trades, readReasons()), [trades]);
-  const buys = useMemo(() => buildBuys(trades), [trades]);
+  const positions = useMemo(() => buildPositions(trades, readReasons()), [trades]);
 
-  // רשימה מאוחדת: גם קניות וגם סגירות, מהחדש לישן
-  const all = useMemo(
-    () =>
-      [
-        ...closes.map((c) => ({ ...c, type: 'close', at: c.closeAt })),
-        ...buys.map((b) => ({ ...b, type: 'buy' })),
-      ].sort((a, b) => new Date(b.at) - new Date(a.at)),
-    [closes, buys],
-  );
+  // מסננים את האירועים בתוך כל פוזיציה, והפוזיציה נשארת מלוכדת
+  const groups = useMemo(() => {
+    return positions
+      .map((p) => ({
+        ...p,
+        visible: p.events.filter((e) => tab === 'all' || (tab === 'closed' ? e.type === 'close' : e.type === 'buy')),
+      }))
+      .filter((p) => p.visible.length > 0);
+  }, [positions, tab]);
 
-  const rows = tab === 'all' ? all : tab === 'closed' ? all.filter((r) => r.type === 'close') : all.filter((r) => r.type === 'buy');
-  const selected = rows.find((r) => r.key === selectedKey) || null;
-  const closedPnl = closes.reduce((s, r) => s + r.pnl, 0);
-  const totalBought = buys.reduce((s, r) => s + r.total, 0);
+  const allCloses = positions.flatMap((p) => p.events.filter((e) => e.type === 'close'));
+  const allBuys = positions.flatMap((p) => p.events.filter((e) => e.type === 'buy'));
+  const closedPnl = allCloses.reduce((s, e) => s + e.pnl, 0);
+  const totalBought = allBuys.reduce((s, e) => s + e.total, 0);
+
+  const selected = useMemo(() => {
+    for (const g of groups) {
+      const hit = g.visible.find((e) => e.key === selectedKey);
+      if (hit) return { ...hit, group: g };
+    }
+    return null;
+  }, [groups, selectedKey]);
 
   function switchTab(next) {
     setTab(next);
@@ -223,7 +221,7 @@ export default function History({ userId }) {
       <div className="ph-sum">
         <div>
           <span>סגירות</span>
-          <strong>{closes.length}</strong>
+          <strong>{allCloses.length}</strong>
         </div>
         <div>
           <span>רווח הפסד נטו מסגירות</span>
@@ -240,7 +238,7 @@ export default function History({ userId }) {
 
       <div className={'ph-wrap' + (selected ? ' has-panel' : '')}>
         <div className="ph-table">
-          {rows.length === 0 ? (
+          {groups.length === 0 ? (
             <p className="note ph-empty">אין עסקאות בקטגוריה הזו.</p>
           ) : (
             <>
@@ -253,52 +251,66 @@ export default function History({ userId }) {
                 <span>סיבה</span>
                 <span />
               </div>
-              {rows.map((r) => {
-                const on = selected && selected.key === r.key;
-                const isBuy = r.type === 'buy';
-                return (
-                  <button
-                    key={r.key}
-                    className={'ph-row' + (on ? ' on' : '')}
-                    onClick={() => setSelectedKey(on ? null : r.key)}
-                  >
-                    <span className="ph-asset">
-                      <Logo symbol={r.symbol} size={34} />
-                      <span>
-                        <b>{NAMES[r.symbol] || r.symbol}</b>
-                        <small>
-                          {isBuy ? 'קנייה' : 'סגירה'} · {r.shares} מניות
-                        </small>
-                      </span>
+
+              {groups.map((g) => (
+                <section key={g.id} className="ph-group">
+                  <div className="ph-group-head">
+                    <span>
+                      <b>{g.symbol}</b> · {NAMES[g.symbol] || g.symbol}
                     </span>
-                    {isBuy ? (
-                      <span className="ph-muted">—</span>
-                    ) : (
-                      <span className={r.pnl >= 0 ? 'pos' : 'neg'}>
-                        {r.pnl >= 0 ? '+' : ''}
-                        {money(r.pnl)}
-                        <small>{pctText(r.pct)}</small>
-                      </span>
-                    )}
-                    <span>{money(isBuy ? r.total : r.value)}</span>
-                    {isBuy ? (
-                      <span>{money(r.price)}</span>
-                    ) : (
-                      <span className="ph-two">
-                        <span>{money(r.avg)}</span>
-                        <span>{money(r.close)}</span>
-                      </span>
-                    )}
-                    <span>{dateTime(r.at)}</span>
-                    <span className={'ph-reason ' + (isBuy ? 'buy' : r.reason)}>
-                      {isBuy ? (r.opening ? 'פתיחת פוזיציה' : 'הוספה לפוזיציה') : REASON_LABEL[r.reason]}
-                    </span>
-                    <span className="ph-chev">
-                      <Chevron />
-                    </span>
-                  </button>
-                );
-              })}
+                    <small className={g.closedAt ? '' : 'ph-open'}>
+                      {g.closedAt ? 'פוזיציה סגורה' : `פוזיציה פתוחה · ${g.shares} מניות`} · נפתחה {dateOnly(g.openAt)}
+                    </small>
+                  </div>
+
+                  {g.visible.map((r) => {
+                    const on = selected && selected.key === r.key;
+                    const isBuy = r.type === 'buy';
+                    return (
+                      <button
+                        key={r.key}
+                        className={'ph-row' + (on ? ' on' : '')}
+                        onClick={() => setSelectedKey(on ? null : r.key)}
+                      >
+                        <span className="ph-asset">
+                          <Logo symbol={r.symbol} size={34} />
+                          <span>
+                            <b>{NAMES[r.symbol] || r.symbol}</b>
+                            <small>
+                              {isBuy ? 'קנייה' : 'סגירה'} · {r.shares} מניות
+                            </small>
+                          </span>
+                        </span>
+                        {isBuy ? (
+                          <span className="ph-muted">—</span>
+                        ) : (
+                          <span className={r.pnl >= 0 ? 'pos' : 'neg'}>
+                            {r.pnl >= 0 ? '+' : ''}
+                            {money(r.pnl)}
+                            <small>{pctText(r.pct)}</small>
+                          </span>
+                        )}
+                        <span>{money(isBuy ? r.total : r.value)}</span>
+                        {isBuy ? (
+                          <span>{money(r.price)}</span>
+                        ) : (
+                          <span className="ph-two">
+                            <span>{money(r.avg)}</span>
+                            <span>{money(r.close)}</span>
+                          </span>
+                        )}
+                        <span>{dateTime(r.at)}</span>
+                        <span className={'ph-reason ' + (isBuy ? 'buy' : r.reason)}>
+                          {isBuy ? (r.opening ? 'פתיחת פוזיציה' : 'הוספה לפוזיציה') : REASON_LABEL[r.reason]}
+                        </span>
+                        <span className="ph-chev">
+                          <Chevron />
+                        </span>
+                      </button>
+                    );
+                  })}
+                </section>
+              ))}
             </>
           )}
         </div>
@@ -370,7 +382,7 @@ export default function History({ userId }) {
                 </section>
                 <section className="ph-card">
                   <h4>פרטים נוספים</h4>
-                  <Line label="זמן פתיחה" value={selected.openAt ? dateTime(selected.openAt) : '—'} />
+                  <Line label="זמן פתיחה" value={dateTime(selected.openAt)} />
                   <Line label="זמן סגירה" value={dateTime(selected.closeAt)} />
                   <Line label="סיבת סגירה" value={REASON_LABEL[selected.reason]} />
                   <Line label="סוג סגירה" value={selected.full ? 'סגירה מלאה' : 'סגירה חלקית'} />
