@@ -2387,17 +2387,19 @@ select {
   height: 24px;
 }
 
-/* ===== מסך כניסה: רקע הבאנר על כל הכרטיס, והלוגו מעליו ===== */
+/* ===== מסך כניסה: רקע הבאנר על כל הכרטיס מלמעלה עד למטה ===== */
+.auth-box {
+  background: linear-gradient(rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.8)), url('/auth-texture.jpg') center / cover no-repeat !important;
+}
 .auth-hero {
-  height: 210px !important;
-  padding: 0 !important;
+  height: auto !important;
+  background: transparent !important;
+  padding: 26px 20px 4px !important;
   display: flex;
-  align-items: center;
   justify-content: center;
-  background: url('/auth-bg.jpg') center / cover no-repeat !important;
 }
 .auth-hero img {
-  width: 80%;
+  width: 82%;
   height: auto;
   padding: 0;
   -webkit-mask-image: none;
