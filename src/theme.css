@@ -2387,16 +2387,15 @@ select {
   height: 24px;
 }
 
-/* ===== מסך כניסה: הבאנר מתמזג עם הכרטיס, בלי לחתוך את הטקסט ===== */
+/* ===== מסך כניסה: באנר שקוף על רקע לבן ===== */
 .auth-hero {
-  padding: 0 !important;
-  background: linear-gradient(180deg, #eef3fa 0%, #ffffff 100%) !important;
+  padding: 16px 12px 0 !important;
+  background: #ffffff !important;
 }
 .auth-hero img {
-  padding: 22px 26px 6px;
-  box-sizing: border-box;
-  -webkit-mask-image: linear-gradient(to bottom, #000 92%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 92%, transparent 100%);
+  padding: 0;
+  -webkit-mask-image: none;
+  mask-image: none;
 }
 .auth-hero::after {
   display: none;
