@@ -153,6 +153,7 @@ export default function History({ userId }) {
   const [tab, setTab] = useState('all');
   const [selectedKey, setSelectedKey] = useState(null);
   const [lastSel, setLastSel] = useState(null);
+  const [panelShown, setPanelShown] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -243,7 +244,7 @@ export default function History({ userId }) {
         </div>
       </div>
 
-      <div className={'ph-wrap' + (selected ? ' has-panel' : '')}>
+      <div className={'ph-wrap' + (panelShown ? ' has-panel' : '')}>
         <div className="ph-table">
           {groups.length === 0 ? (
             <p className="note ph-empty">אין עסקאות בקטגוריה הזו.</p>
@@ -326,6 +327,7 @@ export default function History({ userId }) {
 
         <Anim
           show={!!selected}
+          onMountChange={setPanelShown}
           as="aside"
           className="ph-panel"
           from={{ opacity: 0, x: -60 }}
