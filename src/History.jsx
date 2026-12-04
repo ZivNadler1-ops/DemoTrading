@@ -293,6 +293,8 @@ export default function History({ userId }) {
                         <span>{money(isBuy ? r.total : r.value)}</span>
                         {isBuy ? (
                           <span>{money(r.price)}</span>
+                        ) : tab === 'all' ? (
+                          <span>{money(r.close)}</span>
                         ) : (
                           <span className="ph-two">
                             <span>{money(r.avg)}</span>
