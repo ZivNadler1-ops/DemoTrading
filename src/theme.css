@@ -835,3 +835,82 @@ select {
 .table {
   background: #ffffff !important;
 }
+
+/* ===== עמוד המניה: כרטיסים מסודרים, לא פרוס ===== */
+.back {
+  margin-bottom: 12px;
+}
+.stock-head {
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 16px 20px;
+  margin: 0 0 12px;
+  align-items: center;
+}
+.stock-head h2 {
+  font-size: 22px;
+}
+.stock-head .price {
+  font-size: 22px;
+}
+.chart-bar {
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 10px 14px;
+  margin-bottom: 12px;
+  align-items: center;
+}
+.chart-wrap {
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 12px;
+  overflow: hidden;
+}
+.chart-wrap .chart {
+  border-radius: 10px;
+}
+.chat {
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 16px;
+}
+
+/* ===== מקבץ: בלי פיזור, כל האלמנטים קרובים זה לזה ===== */
+.stock-head {
+  justify-content: flex-start !important;
+  gap: 16px !important;
+}
+.stock-head h2 {
+  margin: 0 !important;
+  white-space: nowrap;
+}
+.stock-head .price {
+  margin: 0 !important;
+  white-space: nowrap;
+}
+.stock-head .trade-btn {
+  margin-inline-start: 8px;
+}
+.chart-bar {
+  justify-content: flex-start !important;
+  gap: 8px !important;
+}
+.chart-bar .dd {
+  flex: 0 0 auto;
+}
+.mkt-top {
+  justify-content: flex-start !important;
+  gap: 14px;
+}
+.chat-head {
+  justify-content: flex-start !important;
+  gap: 10px;
+}
+.dd-menu {
+  right: auto !important;
+  left: 0 !important;
+}
