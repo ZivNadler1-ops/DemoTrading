@@ -76,12 +76,31 @@ export function Logo({ symbol, size = 36 }) {
 
 export default function Market({ quotes, onOpen }) {
   const headerRef = useRef(null);
+  const listRef = useRef(null);
   const open = isMarketOpen();
   const [query, setQuery] = useState('');
   const [sector, setSector] = useState(ALL_SECTORS);
 
   useEffect(() => {
     gsap.from(headerRef.current, { opacity: 0, y: -8, duration: 0.4, ease: 'power2.out' });
+  }, []);
+
+  // כניסה מדורגת של השורות והמניות הדרמטיות
+  useEffect(() => {
+    if (!listRef.current) return;
+    gsap.fromTo(
+      listRef.current.querySelectorAll('.mkt-row'),
+      { opacity: 0, y: 8 },
+      { opacity: 1, y: 0, duration: 0.35, stagger: 0.025, ease: 'power2.out', clearProps: 'transform' },
+    );
+  }, [sector, query]);
+
+  useEffect(() => {
+    gsap.fromTo(
+      '.mover',
+      { opacity: 0, y: 10 },
+      { opacity: 1, y: 0, duration: 0.4, stagger: 0.06, ease: 'power2.out', clearProps: 'transform' },
+    );
   }, []);
 
   const q = query.trim().toLowerCase();
@@ -137,7 +156,7 @@ export default function Market({ quotes, onOpen }) {
           ))}
         </aside>
 
-        <section className="mkt-list">
+        <section className="mkt-list" ref={listRef}>
           <input
             className="mkt-search"
             placeholder="חיפוש לפי סמל או שם חברה"
