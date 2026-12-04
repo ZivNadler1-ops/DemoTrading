@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
 import { supabase } from './lib/supabase';
 
 const START = 300000;
@@ -68,6 +69,17 @@ function PositionModal({ row, onClose, onChanged }) {
   const [amount, setAmount] = useState('');
   const [tradeErr, setTradeErr] = useState('');
   const [tradeBusy, setTradeBusy] = useState(false);
+  const modalRef = useRef(null);
+
+  // החלון נכנס בחלקה ובגלילה קלה
+  useEffect(() => {
+    if (!modalRef.current) return;
+    gsap.fromTo(
+      modalRef.current,
+      { opacity: 0, y: 24, scale: 0.97 },
+      { opacity: 1, y: 0, scale: 1, duration: 0.4, ease: 'power3.out', clearProps: 'transform' },
+    );
+  }, []);
   const [trades, setTrades] = useState([]);
 
   const price = Number(row.price);
@@ -206,7 +218,7 @@ function PositionModal({ row, onClose, onChanged }) {
 
   return (
     <div className="overlay" onClick={onClose}>
-      <div className="pm-modal" onClick={(e) => e.stopPropagation()}>
+      <div className="pm-modal" ref={modalRef} onClick={(e) => e.stopPropagation()}>
         <div className="pm-main">
           <div className="pm-head">
             <h3>{row.symbol}</h3>

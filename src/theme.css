@@ -2329,3 +2329,16 @@ select {
 .mkt-row {
   transition: background 0.2s ease;
 }
+
+/* ===== אנימציה: רקע החלון מתעמעם בכניסה ===== */
+.overlay {
+  animation: ov-in 0.25s ease both;
+}
+@keyframes ov-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

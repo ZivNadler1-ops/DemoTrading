@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import gsap from 'gsap';
 import { supabase } from './lib/supabase';
 import { Logo, NAMES } from './Market';
 
@@ -151,6 +152,7 @@ export default function History({ userId }) {
   const [err, setErr] = useState('');
   const [tab, setTab] = useState('all');
   const [selectedKey, setSelectedKey] = useState(null);
+  const panelRef = useRef(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -196,6 +198,16 @@ export default function History({ userId }) {
     }
     return null;
   }, [groups, selectedKey]);
+
+  // פאנל הפירוט גולש מהצד בכל פעם שפותחים שורה
+  useEffect(() => {
+    if (!selected || !panelRef.current) return;
+    gsap.fromTo(
+      panelRef.current,
+      { x: -60, opacity: 0 },
+      { x: 0, opacity: 1, duration: 0.45, ease: 'power3.out', clearProps: 'transform' },
+    );
+  }, [selected?.key]);
 
   function switchTab(next) {
     setTab(next);
@@ -318,7 +330,7 @@ export default function History({ userId }) {
         </div>
 
         {selected && (
-          <aside className="ph-panel">
+          <aside className="ph-panel" ref={panelRef}>
             <div className="ph-panel-top">
               <span>{selected.type === 'buy' ? 'פרטי קנייה' : 'פרטי פוזיציה סגורה'}</span>
               <button onClick={() => setSelectedKey(null)} aria-label="סגור">×</button>
