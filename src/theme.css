@@ -790,9 +790,9 @@ select {
     border-radius: 14px !important;
   }
   .page {
-    max-width: 1180px !important;
+    max-width: none !important;
     margin-right: 96px !important;
-    margin-left: auto !important;
+    margin-left: 0 !important;
     padding: 24px 24px 40px !important;
   }
   .chat-page {
@@ -821,4 +821,17 @@ select {
   .mkt-logo {
     display: none;
   }
+}
+
+/* שורות טבלה: בלי רקע כהה בריחוף */
+.table tr.clickable:hover td,
+.table tr.clickable td {
+  background: #ffffff !important;
+  color: var(--text) !important;
+}
+.table tr.clickable:hover td {
+  background: var(--soft) !important;
+}
+.table {
+  background: #ffffff !important;
 }
