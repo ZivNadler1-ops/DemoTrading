@@ -2299,3 +2299,19 @@ select {
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
+
+/* ===== שוק: כפתור מסחר בצבעים של התיבות הקודמות (לבן עם מסגרת) ===== */
+.mkt-trade {
+  background: #ffffff !important;
+  color: #14213d !important;
+  border: 1px solid #e1e7f0 !important;
+  border-radius: 10px;
+  padding: 8px 18px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  min-width: 96px;
+}
+.mkt-trade:hover {
+  background: #f4f7fb !important;
+}
