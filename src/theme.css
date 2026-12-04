@@ -2372,3 +2372,17 @@ select {
   object-fit: contain !important;
   display: block;
 }
+
+/* ===== מסך כניסה: הבאנר ממלא את הרוחב של הכרטיס ===== */
+.auth-hero {
+  padding: 18px 20px 0;
+  background: transparent !important;
+}
+.auth-hero img {
+  width: 100% !important;
+  height: auto !important;
+  object-fit: contain !important;
+}
+.auth-hero::after {
+  height: 24px;
+}
