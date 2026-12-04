@@ -148,13 +148,18 @@ function Line({ label, value, cls }) {
   );
 }
 
+const TABS = [
+  ['all', 'הכל'],
+  ['closed', 'סגירות'],
+  ['buys', 'קניות'],
+];
+
 export default function History({ userId }) {
   const [trades, setTrades] = useState([]);
   const [loaded, setLoaded] = useState(false);
   const [err, setErr] = useState('');
-  const [tab, setTab] = useState('closed');
+  const [tab, setTab] = useState('all');
   const [selectedKey, setSelectedKey] = useState(null);
-  const [reasonFilter, setReasonFilter] = useState('all');
 
   useEffect(() => {
     let cancelled = false;
@@ -176,11 +181,22 @@ export default function History({ userId }) {
     };
   }, [userId]);
 
-  const closedAll = useMemo(() => buildClosed(trades, readReasons()), [trades]);
+  const closes = useMemo(() => buildClosed(trades, readReasons()), [trades]);
   const buys = useMemo(() => buildBuys(trades), [trades]);
-  const closed = closedAll.filter((r) => reasonFilter === 'all' || r.reason === reasonFilter);
-  const selected = tab === 'closed' ? closed.find((r) => r.key === selectedKey) || null : null;
-  const totalPnl = closed.reduce((s, r) => s + r.pnl, 0);
+
+  // רשימה מאוחדת: גם קניות וגם סגירות, מהחדש לישן
+  const all = useMemo(
+    () =>
+      [
+        ...closes.map((c) => ({ ...c, type: 'close', at: c.closeAt })),
+        ...buys.map((b) => ({ ...b, type: 'buy' })),
+      ].sort((a, b) => new Date(b.at) - new Date(a.at)),
+    [closes, buys],
+  );
+
+  const rows = tab === 'all' ? all : tab === 'closed' ? all.filter((r) => r.type === 'close') : all.filter((r) => r.type === 'buy');
+  const selected = rows.find((r) => r.key === selectedKey) || null;
+  const closedPnl = closes.reduce((s, r) => s + r.pnl, 0);
   const totalBought = buys.reduce((s, r) => s + r.total, 0);
 
   function switchTab(next) {
@@ -196,117 +212,141 @@ export default function History({ userId }) {
       <header className="ph-top">
         <h1>היסטוריה</h1>
         <div className="ph-seg">
-          <button className={tab === 'closed' ? 'on' : ''} onClick={() => switchTab('closed')}>
-            סגירות
-          </button>
-          <button className={tab === 'buys' ? 'on' : ''} onClick={() => switchTab('buys')}>
-            קניות
-          </button>
+          {TABS.map(([val, label]) => (
+            <button key={val} className={tab === val ? 'on' : ''} onClick={() => switchTab(val)}>
+              {label}
+            </button>
+          ))}
         </div>
       </header>
 
-      {tab === 'closed' ? (
-        <>
-          <div className="ph-filters">
-            {[
-              ['all', 'הכל'],
-              ['manual', 'ידנית'],
-              ['take', 'טייק פרופיט'],
-              ['stop', 'סטופ לוס'],
-            ].map(([val, label]) => (
-              <button
-                key={val}
-                className={'ph-chip' + (reasonFilter === val ? ' on' : '')}
-                onClick={() => setReasonFilter(val)}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
+      <div className="ph-sum">
+        <div>
+          <span>סגירות</span>
+          <strong>{closes.length}</strong>
+        </div>
+        <div>
+          <span>רווח הפסד נטו מסגירות</span>
+          <strong className={closedPnl >= 0 ? 'pos' : 'neg'}>
+            {closedPnl >= 0 ? '+' : ''}
+            {money(closedPnl)}
+          </strong>
+        </div>
+        <div>
+          <span>סך הכסף שהושקע בקניות</span>
+          <strong>{money(totalBought)}</strong>
+        </div>
+      </div>
 
-          <div className="ph-sum">
-            <div>
-              <span>סגירות</span>
-              <strong>{closed.length}</strong>
+      <div className={'ph-wrap' + (selected ? ' has-panel' : '')}>
+        <div className="ph-table">
+          {rows.length === 0 ? (
+            <p className="note ph-empty">אין עסקאות בקטגוריה הזו.</p>
+          ) : (
+            <>
+              <div className="ph-head">
+                <span>סוג</span>
+                <span>רווח הפסד נטו</span>
+                <span>שווי</span>
+                <span>שער פתיחה / שער סגירה</span>
+                <span>זמן</span>
+                <span>סיבה</span>
+                <span />
+              </div>
+              {rows.map((r) => {
+                const on = selected && selected.key === r.key;
+                const isBuy = r.type === 'buy';
+                return (
+                  <button
+                    key={r.key}
+                    className={'ph-row' + (on ? ' on' : '')}
+                    onClick={() => setSelectedKey(on ? null : r.key)}
+                  >
+                    <span className="ph-asset">
+                      <Logo symbol={r.symbol} size={34} />
+                      <span>
+                        <b>{NAMES[r.symbol] || r.symbol}</b>
+                        <small>
+                          {isBuy ? 'קנייה' : 'סגירה'} · {r.shares} מניות
+                        </small>
+                      </span>
+                    </span>
+                    {isBuy ? (
+                      <span className="ph-muted">—</span>
+                    ) : (
+                      <span className={r.pnl >= 0 ? 'pos' : 'neg'}>
+                        {r.pnl >= 0 ? '+' : ''}
+                        {money(r.pnl)}
+                        <small>{pctText(r.pct)}</small>
+                      </span>
+                    )}
+                    <span>{money(isBuy ? r.total : r.value)}</span>
+                    {isBuy ? (
+                      <span>{money(r.price)}</span>
+                    ) : (
+                      <span className="ph-two">
+                        <span>{money(r.avg)}</span>
+                        <span>{money(r.close)}</span>
+                      </span>
+                    )}
+                    <span>{dateTime(r.at)}</span>
+                    <span className={'ph-reason ' + (isBuy ? 'buy' : r.reason)}>
+                      {isBuy ? (r.opening ? 'פתיחת פוזיציה' : 'הוספה לפוזיציה') : REASON_LABEL[r.reason]}
+                    </span>
+                    <span className="ph-chev">
+                      <Chevron />
+                    </span>
+                  </button>
+                );
+              })}
+            </>
+          )}
+        </div>
+
+        {selected && (
+          <aside className="ph-panel">
+            <div className="ph-panel-top">
+              <span>{selected.type === 'buy' ? 'פרטי קנייה' : 'פרטי פוזיציה סגורה'}</span>
+              <button onClick={() => setSelectedKey(null)} aria-label="סגור">×</button>
             </div>
-            <div>
-              <span>רווח הפסד נטו מסגירות</span>
-              <strong className={totalPnl >= 0 ? 'pos' : 'neg'}>
-                {totalPnl >= 0 ? '+' : ''}
-                {money(totalPnl)}
-              </strong>
-            </div>
-          </div>
 
-          <div className={'ph-wrap' + (selected ? ' has-panel' : '')}>
-            <div className="ph-table">
-              {closed.length === 0 ? (
-                <p className="note ph-empty">אין סגירות בקטגוריה הזו.</p>
-              ) : (
-                <>
-                  <div className="ph-head">
-                    <span>סוג</span>
-                    <span>רווח הפסד נטו</span>
-                    <span>שווי בסגירה</span>
-                    <span>שער פתיחה / שער סגירה</span>
-                    <span>זמן סגירה</span>
-                    <span>סיבת סגירה</span>
-                    <span />
-                  </div>
-                  {closed.map((r) => {
-                    const on = selected && selected.key === r.key;
-                    return (
-                      <button
-                        key={r.key}
-                        className={'ph-row' + (on ? ' on' : '')}
-                        onClick={() => setSelectedKey(on ? null : r.key)}
-                      >
-                        <span className="ph-asset">
-                          <Logo symbol={r.symbol} size={34} />
-                          <span>
-                            <b>{NAMES[r.symbol] || r.symbol}</b>
-                            <small>
-                              {r.symbol} · {r.shares} מניות
-                            </small>
-                          </span>
-                        </span>
-                        <span className={r.pnl >= 0 ? 'pos' : 'neg'}>
-                          {r.pnl >= 0 ? '+' : ''}
-                          {money(r.pnl)}
-                          <small>{pctText(r.pct)}</small>
-                        </span>
-                        <span>{money(r.value)}</span>
-                        <span className="ph-two">
-                          <span>{money(r.avg)}</span>
-                          <span>{money(r.close)}</span>
-                        </span>
-                        <span>{dateTime(r.closeAt)}</span>
-                        <span className={'ph-reason ' + r.reason}>{REASON_LABEL[r.reason]}</span>
-                        <span className="ph-chev">
-                          <Chevron />
-                        </span>
-                      </button>
-                    );
-                  })}
-                </>
-              )}
+            <div className="ph-panel-head">
+              <Logo symbol={selected.symbol} size={48} />
+              <div>
+                <h3>{selected.symbol}</h3>
+                <small>
+                  {NAMES[selected.symbol] || selected.symbol} · {selected.type === 'buy' ? 'קנייה' : 'סגירה'}
+                </small>
+              </div>
             </div>
 
-            {selected && (
-              <aside className="ph-panel">
-                <div className="ph-panel-top">
-                  <span>פרטי פוזיציה סגורה</span>
-                  <button onClick={() => setSelectedKey(null)} aria-label="סגור">×</button>
-                </div>
-
-                <div className="ph-panel-head">
-                  <Logo symbol={selected.symbol} size={48} />
+            {selected.type === 'buy' ? (
+              <>
+                <div className="ph-kpis">
                   <div>
-                    <h3>{selected.symbol}</h3>
-                    <small>{NAMES[selected.symbol] || selected.symbol} · סוג: קנייה</small>
+                    <span>סכום העסקה</span>
+                    <strong>{money(selected.total)}</strong>
+                  </div>
+                  <div>
+                    <span>מחיר ביצוע</span>
+                    <strong>{money(selected.price)}</strong>
                   </div>
                 </div>
-
+                <section className="ph-card">
+                  <h4>שערים וערכים</h4>
+                  <Line label="כמות" value={`${selected.shares} מניות`} />
+                  <Line label="מחיר ביצוע" value={money(selected.price)} />
+                  <Line label="סכום העסקה" value={money(selected.total)} />
+                </section>
+                <section className="ph-card">
+                  <h4>פרטים נוספים</h4>
+                  <Line label="זמן ביצוע" value={dateTime(selected.at)} />
+                  <Line label="סוג קנייה" value={selected.opening ? 'פתיחת פוזיציה' : 'הוספה לפוזיציה'} />
+                  <Line label="מזהה עסקה" value={String(selected.raw.id ?? '—')} />
+                </section>
+              </>
+            ) : (
+              <>
                 <div className="ph-kpis">
                   <div>
                     <span>רווח הפסד נטו</span>
@@ -320,7 +360,6 @@ export default function History({ userId }) {
                     <strong className={selected.pct >= 0 ? 'pos' : 'neg'}>{pctText(selected.pct)}</strong>
                   </div>
                 </div>
-
                 <section className="ph-card">
                   <h4>שערים וערכים</h4>
                   <Line label="כמות" value={`${selected.shares} מניות`} />
@@ -329,7 +368,6 @@ export default function History({ userId }) {
                   <Line label="שווי בפתיחה" value={money(selected.openValue)} />
                   <Line label="שווי בסגירה" value={money(selected.value)} />
                 </section>
-
                 <section className="ph-card">
                   <h4>פרטים נוספים</h4>
                   <Line label="זמן פתיחה" value={selected.openAt ? dateTime(selected.openAt) : '—'} />
@@ -338,59 +376,11 @@ export default function History({ userId }) {
                   <Line label="סוג סגירה" value={selected.full ? 'סגירה מלאה' : 'סגירה חלקית'} />
                   <Line label="מזהה עסקה" value={String(selected.raw.id ?? '—')} />
                 </section>
-              </aside>
-            )}
-          </div>
-        </>
-      ) : (
-        <>
-          <div className="ph-sum">
-            <div>
-              <span>קניות</span>
-              <strong>{buys.length}</strong>
-            </div>
-            <div>
-              <span>סך הכסף שהושקע בקניות</span>
-              <strong>{money(totalBought)}</strong>
-            </div>
-          </div>
-
-          <div className="ph-table ph-buy">
-            {buys.length === 0 ? (
-              <p className="note ph-empty">אין קניות עדיין.</p>
-            ) : (
-              <>
-                <div className="ph-head">
-                  <span>תאריך</span>
-                  <span>מניה</span>
-                  <span>סוג קנייה</span>
-                  <span>כמות</span>
-                  <span>מחיר</span>
-                  <span>סכום</span>
-                </div>
-                {buys.map((b) => (
-                  <div key={b.key} className="ph-row ph-row-static">
-                    <span>{dateTime(b.at)}</span>
-                    <span className="ph-asset">
-                      <Logo symbol={b.symbol} size={28} />
-                      <span>
-                        <b>{NAMES[b.symbol] || b.symbol}</b>
-                        <small>{b.symbol}</small>
-                      </span>
-                    </span>
-                    <span className={'ph-reason ' + (b.opening ? 'take' : 'manual')}>
-                      {b.opening ? 'פתיחת פוזיציה' : 'הוספה לפוזיציה'}
-                    </span>
-                    <span>{b.shares}</span>
-                    <span>{money(b.price)}</span>
-                    <span>{money(b.total)}</span>
-                  </div>
-                ))}
               </>
             )}
-          </div>
-        </>
-      )}
+          </aside>
+        )}
+      </div>
     </div>
   );
 }

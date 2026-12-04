@@ -2217,3 +2217,14 @@ select {
     grid-template-columns: 1fr 1fr;
   }
 }
+
+/* ===== היסטוריה: טבלה מאוחדת (הכל / סגירות / קניות) ===== */
+.ph-muted {
+  color: var(--muted);
+}
+.ph-reason.buy {
+  color: #1d5fd6;
+}
+.ph-seg button {
+  min-width: 96px;
+}
