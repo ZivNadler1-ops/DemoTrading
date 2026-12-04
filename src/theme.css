@@ -2347,3 +2347,28 @@ select {
 .dd-menu {
   transform-origin: top center;
 }
+
+/* ===== לוגו: חץ בתפריט, באנר גדול במסך הכניסה ===== */
+.nav-brand {
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+.nav-brand img {
+  width: 46px;
+  height: 46px;
+  object-fit: contain;
+  display: block;
+}
+.auth-box {
+  max-width: 460px !important;
+}
+.auth-hero {
+  height: auto !important;
+}
+.auth-hero img {
+  width: 100%;
+  height: auto !important;
+  object-fit: contain !important;
+  display: block;
+}

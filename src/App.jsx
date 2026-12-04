@@ -246,7 +246,7 @@ export default function App() {
   return (
     <div dir="rtl" className="page">
       <nav className={'nav' + (navHidden ? ' nav-hidden' : '')}>
-        <div className="nav-brand">NI</div>
+        <div className="nav-brand"><img src="/arrow.png" alt="Next Invest" /></div>
         <button className={tab === 'dashboard' ? 'navbtn active' : 'navbtn'} onClick={() => setTab('dashboard')}>
           <NavIcon name="dash" />
           לוח בקרה
