@@ -1569,3 +1569,32 @@ select {
   background: #1d5fd6 !important;
   color: #ffffff !important;
 }
+
+/* ===== תיקון גלישה בחלון הפוזיציה ===== */
+.pm-modal {
+  grid-template-columns: minmax(0, 1fr) 300px;
+  overflow-x: hidden;
+}
+.pm-side,
+.pm-main,
+.pm-ticket,
+.pm-tgts,
+.pm-tgt,
+.pm-qty {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.pm-qty {
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+}
+.pm-qty input,
+.pm-tgt input {
+  width: 100%;
+  min-width: 0;
+}
+@media (max-width: 760px) {
+  .pm-modal {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
