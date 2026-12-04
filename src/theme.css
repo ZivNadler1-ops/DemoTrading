@@ -2162,3 +2162,58 @@ select {
     grid-template-columns: 1fr;
   }
 }
+
+/* ===== היסטוריה: מתג סגירות / קניות, וסיבות סגירה ===== */
+.ph-seg {
+  display: flex;
+  background: var(--soft);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 4px;
+  gap: 4px;
+}
+.ph-seg button {
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  padding: 8px 22px;
+  border-radius: 9px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ph-seg button.on {
+  background: #1d5fd6;
+  color: #ffffff;
+}
+.ph-reason {
+  font-size: 13px;
+  font-weight: 600;
+}
+.ph-reason.manual {
+  color: var(--muted);
+}
+.ph-reason.take {
+  color: #16a34a;
+}
+.ph-reason.stop {
+  color: #e0433a;
+}
+.ph-row-static {
+  cursor: default;
+}
+.ph-row-static:hover {
+  background: #ffffff;
+}
+.ph-buy .ph-head,
+.ph-buy .ph-row {
+  grid-template-columns: 1.2fr 1.6fr 1.3fr 0.7fr 1fr 1fr;
+}
+@media (max-width: 900px) {
+  .ph-buy .ph-head {
+    display: none;
+  }
+  .ph-buy .ph-row {
+    grid-template-columns: 1fr 1fr;
+  }
+}

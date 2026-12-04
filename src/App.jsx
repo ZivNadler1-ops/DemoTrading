@@ -5,7 +5,7 @@ import Dashboard from './Dashboard';
 import Market, { isMarketOpen } from './Market';
 import StockPage from './StockPage';
 import ChatPage from './ChatPage';
-import History from './History';
+import History, { recordCloseReason } from './History';
 import { supabase } from './lib/supabase';
 import './index.css';
 
@@ -219,7 +219,10 @@ export default function App() {
             p_stop: null,
             p_take: null,
           });
-          if (!err) sold = true;
+          if (!err) {
+            sold = true;
+            recordCloseReason(h.symbol, hitStop ? 'stop' : 'take');
+          }
         }
         if (sold) setRefreshKey((k) => k + 1);
       } finally {
