@@ -46,6 +46,15 @@ function PositionChart({ bars, avgPrice }) {
   );
 }
 
+const dateTime = (iso) =>
+  new Date(iso).toLocaleString('he-IL', {
+    day: '2-digit',
+    month: '2-digit',
+    year: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+
 function PositionModal({ row, onClose, onChanged }) {
   const [stop, setStop] = useState(row.stop_loss ?? '');
   const [take, setTake] = useState(row.take_profit ?? '');
@@ -54,9 +63,12 @@ function PositionModal({ row, onClose, onChanged }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [side, setSide] = useState('buy');
+  const [mode, setMode] = useState('shares');
   const [qty, setQty] = useState(1);
+  const [amount, setAmount] = useState('');
   const [tradeErr, setTradeErr] = useState('');
   const [tradeBusy, setTradeBusy] = useState(false);
+  const [trades, setTrades] = useState([]);
 
   const price = Number(row.price);
   const shares = Number(row.shares);
@@ -65,10 +77,16 @@ function PositionModal({ row, onClose, onChanged }) {
   const netPnl = currentValue - invested;
   const netPct = invested > 0 ? (netPnl / invested) * 100 : 0;
 
-  // במכירה אי אפשר למכור יותר ממה שיש בהחזקה
-  const typed = Math.max(1, Math.floor(Number(qty) || 0));
-  const tradeShares = side === 'sell' ? Math.min(typed, shares) : typed;
+  // כמות המניות לעסקה, לפי מניות או לפי סכום בדולרים. במכירה אי אפשר יותר ממה שיש
+  let rawShares;
+  if (mode === 'shares') {
+    rawShares = Math.max(1, Math.floor(Number(qty) || 0));
+  } else {
+    rawShares = price > 0 ? Math.floor((Number(amount) || 0) / price) : 0;
+  }
+  const tradeShares = side === 'sell' ? Math.min(rawShares, shares) : rawShares;
   const tradeValue = tradeShares * price;
+  const canTrade = tradeShares >= 1 && !tradeBusy;
 
   useEffect(() => {
     let cancelled = false;
@@ -100,20 +118,48 @@ function PositionModal({ row, onClose, onChanged }) {
       }
     }
 
+    async function loadTrades() {
+      const { data } = await supabase
+        .from('trades')
+        .select('*')
+        .eq('user_id', row.user_id)
+        .eq('symbol', row.symbol)
+        .order('created_at', { ascending: false });
+      if (!cancelled) setTrades(data || []);
+    }
+
     load();
+    loadTrades();
     return () => {
       cancelled = true;
     };
   }, [row.symbol, row.user_id]);
 
+  const history = trades.map((t) => {
+    const sh = Number(t.shares ?? t.qty ?? 0);
+    const pr = Number(t.price ?? 0);
+    return {
+      key: t.id ?? t.created_at,
+      side: t.side,
+      at: t.created_at,
+      shares: sh,
+      price: pr,
+      total: Number(t.total ?? t.amount ?? sh * pr),
+    };
+  });
+  const boughtCount = history.filter((h) => h.side === 'buy').reduce((s, h) => s + h.shares, 0);
+  const soldCount = history.filter((h) => h.side === 'sell').reduce((s, h) => s + h.shares, 0);
+
   function pickSide(next) {
     setSide(next);
     setQty(1);
+    setAmount('');
     setTradeErr('');
   }
 
   // קנייה מוסיפה לאותה פוזיציה ושומרת את הסטופ והטייק הקיימים. מכירה מוכרת את הכמות שנבחרה
   async function trade() {
+    if (!canTrade) return;
     setTradeErr('');
     setTradeBusy(true);
     const { error: err } = await supabase.rpc('place_trade', {
@@ -237,17 +283,40 @@ function PositionModal({ row, onClose, onChanged }) {
               </button>
             </div>
 
-            <div className="pm-qty">
-              <button onClick={() => setQty(Math.max(1, tradeShares - 1))}>−</button>
-              <input
-                type="number"
-                min="1"
-                max={side === 'sell' ? shares : undefined}
-                value={qty}
-                onChange={(e) => setQty(e.target.value)}
-              />
-              <button onClick={() => setQty(tradeShares + 1)}>+</button>
+            <div className="pm-tabs pm-tabs-small">
+              <button className={'pm-tab' + (mode === 'shares' ? ' on' : '')} onClick={() => setMode('shares')}>
+                לפי מניות
+              </button>
+              <button className={'pm-tab' + (mode === 'amount' ? ' on' : '')} onClick={() => setMode('amount')}>
+                לפי סכום ($)
+              </button>
             </div>
+
+            {mode === 'shares' ? (
+              <div className="pm-qty">
+                <button onClick={() => setQty(Math.max(1, tradeShares - 1))}>−</button>
+                <input
+                  type="number"
+                  min="1"
+                  max={side === 'sell' ? shares : undefined}
+                  value={qty}
+                  onChange={(e) => setQty(e.target.value)}
+                />
+                <button onClick={() => setQty(tradeShares + 1)}>+</button>
+              </div>
+            ) : (
+              <label className="pm-amt">
+                <span>סכום בדולרים</span>
+                <input
+                  type="number"
+                  min="0"
+                  step="1"
+                  placeholder="0"
+                  value={amount}
+                  onChange={(e) => setAmount(e.target.value)}
+                />
+              </label>
+            )}
 
             <div className="pm-line">
               <span>מספר מניות</span>
@@ -257,13 +326,55 @@ function PositionModal({ row, onClose, onChanged }) {
               <span>שווי העסקה המשוער</span>
               <strong>{money(tradeValue)}</strong>
             </div>
+            {mode === 'amount' && tradeShares < 1 && (
+              <p className="note pm-hint">הסכום קטן ממחיר מניה אחת</p>
+            )}
 
             {tradeErr && <p className="error">{tradeErr}</p>}
 
-            <button className="pm-btn" onClick={trade} disabled={tradeBusy}>
+            <button className="pm-btn" onClick={trade} disabled={!canTrade}>
               {tradeBusy ? 'מבצע...' : side === 'buy' ? 'בצע קנייה' : 'בצע מכירה'}
             </button>
           </div>
+        </aside>
+
+        <aside className="pm-hist">
+          <div className="pm-hist-head">
+            <h4>היסטוריית עסקאות</h4>
+            <span>{history.length} עסקאות</span>
+          </div>
+
+          <div className="pm-hist-sum">
+            <div>
+              <span>נקנו</span>
+              <strong>{boughtCount}</strong>
+            </div>
+            <div>
+              <span>נמכרו</span>
+              <strong>{soldCount}</strong>
+            </div>
+          </div>
+
+          {history.length === 0 ? (
+            <p className="note">אין עסקאות עדיין</p>
+          ) : (
+            <ul className="pm-hist-list">
+              {history.map((h) => (
+                <li key={h.key} className="pm-hist-item">
+                  <div className="pm-hist-top">
+                    <em className={'pm-badge ' + (h.side === 'buy' ? 'buy' : 'sell')}>
+                      {h.side === 'buy' ? 'קנייה' : 'מכירה'}
+                    </em>
+                    <small>{dateTime(h.at)}</small>
+                  </div>
+                  <div className="pm-hist-row">
+                    <span>{h.shares} מניות × {money(h.price)}</span>
+                    <strong>{money(h.total)}</strong>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
         </aside>
       </div>
     </div>

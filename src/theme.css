@@ -1598,3 +1598,152 @@ select {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* ===== חלון פוזיציה: מצב סכום, והיסטוריית עסקאות ===== */
+.pm-modal {
+  width: min(1180px, calc(100vw - 32px));
+  grid-template-columns: minmax(0, 1fr) 300px 300px;
+}
+.pm-tabs-small {
+  margin-top: -2px;
+}
+.pm-tabs-small .pm-tab {
+  font-size: 13px;
+  padding: 8px;
+}
+.pm-amt {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.pm-amt span {
+  font-size: 13px;
+  color: var(--muted);
+}
+.pm-amt input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  font-size: 18px !important;
+  font-weight: 600;
+  border-radius: 10px !important;
+  padding: 10px 12px !important;
+}
+.pm-hint {
+  margin: 0;
+  font-size: 13px;
+}
+.pm-hist {
+  background: #ffffff;
+  border-inline-start: 1px solid var(--border);
+  padding: 24px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  max-height: 92vh;
+  overflow-y: auto;
+}
+.pm-hist-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+.pm-hist-head h4 {
+  margin: 0;
+  font-size: 16px;
+  color: var(--text);
+}
+.pm-hist-head span {
+  font-size: 13px;
+  color: var(--muted);
+}
+.pm-hist-sum {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.pm-hist-sum div {
+  background: var(--soft);
+  border-radius: 12px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.pm-hist-sum span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.pm-hist-sum strong {
+  font-size: 16px;
+  color: var(--text);
+}
+.pm-hist-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.pm-hist-item {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.pm-hist-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.pm-hist-top small {
+  font-size: 12px;
+  color: var(--muted);
+}
+.pm-badge {
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+.pm-badge.buy {
+  background: #e8f0fe;
+  color: #1d5fd6;
+}
+.pm-badge.sell {
+  background: #fdecea;
+  color: #e0433a;
+}
+.pm-hist-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.pm-hist-row strong {
+  color: var(--text);
+}
+
+@media (max-width: 1100px) {
+  .pm-modal {
+    grid-template-columns: minmax(0, 1fr) 300px;
+  }
+  .pm-hist {
+    grid-column: 1 / -1;
+    max-height: none;
+    border-inline-start: none;
+    border-top: 1px solid var(--border);
+  }
+}
+@media (max-width: 760px) {
+  .pm-modal {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
