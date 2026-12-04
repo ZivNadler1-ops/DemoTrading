@@ -2386,3 +2386,18 @@ select {
 .auth-hero::after {
   height: 24px;
 }
+
+/* ===== מסך כניסה: הבאנר מתמזג עם הכרטיס, בלי לחתוך את הטקסט ===== */
+.auth-hero {
+  padding: 0 !important;
+  background: linear-gradient(180deg, #eef3fa 0%, #ffffff 100%) !important;
+}
+.auth-hero img {
+  padding: 22px 26px 6px;
+  box-sizing: border-box;
+  -webkit-mask-image: linear-gradient(to bottom, #000 92%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 92%, transparent 100%);
+}
+.auth-hero::after {
+  display: none;
+}
