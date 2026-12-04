@@ -1268,3 +1268,59 @@ select {
   color: var(--text);
   font-variant-numeric: tabular-nums;
 }
+
+/* ===== חלון פוזיציה: קופסאות יעד עם הכיתוב בתוכן ===== */
+.tgt-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 12px;
+}
+.tgt {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  height: 84px;
+  box-sizing: border-box;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px 16px;
+  cursor: text;
+}
+.tgt:focus-within {
+  border-color: var(--blue-2);
+}
+.tgt span {
+  font-size: 13px;
+  color: var(--muted);
+}
+.tgt input {
+  border: none !important;
+  padding: 0 !important;
+  background: transparent !important;
+  font-size: 22px !important;
+  font-weight: 600;
+  box-shadow: none;
+}
+.pos-side .seg {
+  display: flex;
+  background: var(--soft);
+  border-radius: 12px;
+  padding: 4px;
+}
+.pos-side .seg button {
+  flex: 1;
+  border: none;
+  background: transparent;
+  padding: 10px;
+  border-radius: 9px;
+  font-size: 14px;
+  cursor: pointer;
+}
+.pos-side .seg button.on-buy,
+.pos-side .seg button.on-sell {
+  background: var(--blue-2) !important;
+  color: #ffffff !important;
+}

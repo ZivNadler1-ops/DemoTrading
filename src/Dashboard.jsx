@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from './lib/supabase';
-import TradePanel from './TradePanel';
 
 const START = 300000;
 
@@ -47,24 +46,29 @@ function PositionChart({ bars, avgPrice }) {
   );
 }
 
-function PositionModal({ row, onClose, onChanged, onSell }) {
+function PositionModal({ row, onClose, onChanged }) {
   const [stop, setStop] = useState(row.stop_loss ?? '');
   const [take, setTake] = useState(row.take_profit ?? '');
   const [bars, setBars] = useState([]);
   const [chartReady, setChartReady] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const price = Number(row.price);
-  const [qty, setQty] = useState(Number(row.shares));
+  const [side, setSide] = useState('sell');
+  const [qty, setQty] = useState(1);
   const [tradeErr, setTradeErr] = useState('');
   const [tradeBusy, setTradeBusy] = useState(false);
 
-  // נתוני הפוזיציה: כמה הושקע בהתחלה, מה השווי עכשיו, והרווח או ההפסד נטו
+  const price = Number(row.price);
   const shares = Number(row.shares);
   const invested = shares * Number(row.avg_price);
   const currentValue = shares * price;
   const netPnl = currentValue - invested;
   const netPct = invested > 0 ? (netPnl / invested) * 100 : 0;
+
+  // כמות בקופסת המסחר. במכירה לא אפשר למכור יותר ממה שיש
+  const typed = Math.max(1, Math.floor(Number(qty) || 0));
+  const tradeShares = side === 'sell' ? Math.min(typed, shares) : typed;
+  const tradeValue = tradeShares * price;
 
   useEffect(() => {
     let cancelled = false;
@@ -102,19 +106,23 @@ function PositionModal({ row, onClose, onChanged, onSell }) {
     };
   }, [row.symbol, row.user_id]);
 
-  const sellQty = Math.min(Math.max(1, Number(qty) || 0), Number(row.shares));
-  const sellValue = sellQty * price;
+  function pickSide(next) {
+    setSide(next);
+    setQty(1);
+    setTradeErr('');
+  }
 
-  async function sell() {
+  // קנייה מוסיפה לאותה פוזיציה ושומרת על הסטופ והטייק הקיימים. מכירה סוגרת חלק מהמניות
+  async function trade() {
     setTradeErr('');
     setTradeBusy(true);
     const { error: err } = await supabase.rpc('place_trade', {
       p_symbol: row.symbol,
-      p_side: 'sell',
-      p_shares: sellQty,
+      p_side: side,
+      p_shares: tradeShares,
       p_price: price,
-      p_stop: null,
-      p_take: null,
+      p_stop: side === 'buy' && row.stop_loss != null ? Number(row.stop_loss) : null,
+      p_take: side === 'buy' && row.take_profit != null ? Number(row.take_profit) : null,
     });
     setTradeBusy(false);
     if (err) {
@@ -154,78 +162,83 @@ function PositionModal({ row, onClose, onChanged, onSell }) {
     <div className="overlay" onClick={onClose}>
       <div className="pos-modal" onClick={(e) => e.stopPropagation()}>
         <div className="pos-main">
-        <header>
-          <h3>{row.symbol}</h3>
-          <button className="back" onClick={onClose}>סגור</button>
-        </header>
+          <header>
+            <h3>{row.symbol}</h3>
+            <button className="back" onClick={onClose}>סגור</button>
+          </header>
 
-        <div className="info">
-          <div><span>כמות</span><strong>{shares}</strong></div>
-          <div><span>מחיר ממוצע</span><strong>{money(row.avg_price)}</strong></div>
-          <div><span>מחיר נוכחי</span><strong>{money(price)}</strong></div>
+          <div className="info">
+            <div><span>כמות</span><strong>{shares}</strong></div>
+            <div><span>מחיר ממוצע</span><strong>{money(row.avg_price)}</strong></div>
+            <div><span>מחיר נוכחי</span><strong>{money(price)}</strong></div>
+          </div>
+
+          {chartReady && <PositionChart bars={bars} avgPrice={Number(row.avg_price)} />}
+
+          <div className="tgt-row">
+            <label className="tgt">
+              <span>סטופ לוס (ריק = בלי)</span>
+              <input type="number" step="0.01" value={stop} onChange={(e) => setStop(e.target.value)} />
+            </label>
+            <label className="tgt">
+              <span>טייק פרופיט (ריק = בלי)</span>
+              <input type="number" step="0.01" value={take} onChange={(e) => setTake(e.target.value)} />
+            </label>
+          </div>
+
+          {error && <p className="error">{error}</p>}
+
+          <div className="row-btns">
+            <button onClick={save} disabled={busy}>
+              {busy ? 'שומר...' : 'שמור יעדים'}
+            </button>
+          </div>
         </div>
 
-        {chartReady && <PositionChart bars={bars} avgPrice={Number(row.avg_price)} />}
-
-        <label className="field">
-          סטופ-לוס (ריק = בלי)
-          <input type="number" step="0.01" value={stop} onChange={(e) => setStop(e.target.value)} />
-        </label>
-        <label className="field">
-          טייק-פרופיט (ריק = בלי)
-          <input type="number" step="0.01" value={take} onChange={(e) => setTake(e.target.value)} />
-        </label>
-
-        {error && <p className="error">{error}</p>}
-
-        <div className="row-btns">
-          <button onClick={save} disabled={busy}>
-            {busy ? 'שומר...' : 'שמור יעדים'}
-          </button>
-        </div>
-        </div>
         <aside className="pos-side">
           <div className="pos-stat">
-            <span>הושקע בהתחלה</span>
+            <span>השקעה התחלתית</span>
             <strong>{money(invested)}</strong>
           </div>
           <div className="pos-stat">
-            <span>שווי כעת</span>
+            <span>שווי נוכחי</span>
             <strong>{money(currentValue)}</strong>
           </div>
           <div className="pos-stat">
-            <span>רווח/הפסד נטו</span>
+            <span>רווח נטו</span>
             <strong className={netPnl >= 0 ? 'pos' : 'neg'}>
               {netPnl >= 0 ? '+' : ''}
-              {money(netPnl)}
+              {money(netPnl)} ({netPct.toFixed(2)}%)
             </strong>
-            <small className={netPnl >= 0 ? 'pos' : 'neg'}>{netPct.toFixed(2)}%</small>
           </div>
 
           <div className="ticket">
-            <h4>מכירה</h4>
+            <div className="seg">
+              <button className={side === 'buy' ? 'on-buy' : ''} onClick={() => pickSide('buy')}>קנייה</button>
+              <button className={side === 'sell' ? 'on-sell' : ''} onClick={() => pickSide('sell')}>מכירה</button>
+            </div>
             <div className="qty">
-              <button onClick={() => setQty(Math.max(1, sellQty - 1))}>−</button>
+              <button onClick={() => setQty(Math.max(1, tradeShares - 1))}>−</button>
               <input
                 type="number"
                 min="1"
-                max={shares}
+                max={side === 'sell' ? shares : undefined}
                 value={qty}
                 onChange={(e) => setQty(e.target.value)}
               />
-              <button onClick={() => setQty(Math.min(shares, sellQty + 1))}>+</button>
+              <button onClick={() => setQty(tradeShares + 1)}>+</button>
             </div>
             <div className="ticket-line">
-              <span>מניות למכירה</span>
-              <strong>{sellQty} מתוך {shares}</strong>
+              <span>מספר מניות</span>
+              <strong>{tradeShares}</strong>
             </div>
             <div className="ticket-line">
-              <span>שווי המכירה</span>
-              <strong>{money(sellValue)}</strong>
+              <span>שווי העסקה</span>
+              <strong>{money(tradeValue)}</strong>
             </div>
             {tradeErr && <p className="error">{tradeErr}</p>}
-            <button className="submit" onClick={sell} disabled={tradeBusy}>
-              {tradeBusy ? 'מבצע...' : 'בצע מכירה'}
+            <button className="submit" onClick={trade} disabled={tradeBusy}>
+              {tradeBusy ? 'מבצע...' : side === 'buy' ? 'בצע קנייה' : 'בצע מכירה'}
             </button>
           </div>
         </aside>
@@ -240,7 +253,6 @@ export default function Dashboard({ quotes, userId }) {
   const [loaded, setLoaded] = useState(false);
   const [err, setErr] = useState('');
   const [editing, setEditing] = useState(null);
-  const [selling, setSelling] = useState(null);
 
   const load = useCallback(async () => {
     const { data: acc, error: e1 } = await supabase
@@ -350,26 +362,9 @@ export default function Dashboard({ quotes, userId }) {
             setEditing(null);
             load();
           }}
-          onSell={() => {
-            setSelling(editing);
-            setEditing(null);
-          }}
         />
       )}
 
-      {selling && (
-        <TradePanel
-          symbol={selling.symbol}
-          name={selling.symbol}
-          quote={quotes[selling.symbol]}
-          userId={userId}
-          onClose={() => setSelling(null)}
-          onTraded={() => {
-            setSelling(null);
-            load();
-          }}
-        />
-      )}
     </>
   );
 }
