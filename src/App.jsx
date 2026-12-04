@@ -12,6 +12,39 @@ const POLL_MS = 15000;
 // נקבע פעם אחת בטעינת הדף (גם בפיתוח, כש-React מריץ אפקטים פעמיים)
 let freshLoad = null;
 
+const ICONS = {
+  dash: (
+    <>
+      <rect x="3" y="3" width="7" height="7" rx="1.5" />
+      <rect x="14" y="3" width="7" height="7" rx="1.5" />
+      <rect x="3" y="14" width="7" height="7" rx="1.5" />
+      <rect x="14" y="14" width="7" height="7" rx="1.5" />
+    </>
+  ),
+  market: (
+    <>
+      <polyline points="3 17 9 11 13 15 21 7" />
+      <polyline points="15 7 21 7 21 13" />
+    </>
+  ),
+  chat: <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" />,
+  out: (
+    <>
+      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+      <polyline points="16 17 21 12 16 7" />
+      <line x1="21" y1="12" x2="9" y2="12" />
+    </>
+  ),
+};
+
+function NavIcon({ name }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {ICONS[name]}
+    </svg>
+  );
+}
+
 export default function App() {
   const [session, setSession] = useState(null);
   const [checking, setChecking] = useState(true);
@@ -203,16 +236,21 @@ export default function App() {
   return (
     <div dir="rtl" className="page">
       <nav className={'nav' + (navHidden ? ' nav-hidden' : '')}>
+        <div className="nav-brand">NI</div>
         <button className={tab === 'dashboard' ? 'navbtn active' : 'navbtn'} onClick={() => setTab('dashboard')}>
+          <NavIcon name="dash" />
           לוח בקרה
         </button>
         <button className={marketActive ? 'navbtn active' : 'navbtn'} onClick={() => setTab('market')}>
+          <NavIcon name="market" />
           שוק
         </button>
         <button className={tab === 'chat' ? 'navbtn active' : 'navbtn'} onClick={() => setTab('chat')}>
+          <NavIcon name="chat" />
           צ'אט
         </button>
         <button className="navbtn" onClick={() => supabase.auth.signOut()}>
+          <NavIcon name="out" />
           יציאה
         </button>
       </nav>

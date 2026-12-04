@@ -136,8 +136,11 @@ export default function Market({ quotes, onOpen }) {
             return (
               <div key={s} className="mkt-row" role="button" tabIndex={0} onClick={() => onOpen(s)}>
                 <span className="mkt-name">
-                  <b>{NAMES[s] || s}</b>
-                  <small>{s}</small>
+                  <i className="mkt-logo">{s.slice(0, 2)}</i>
+                  <span className="mkt-text">
+                    <b>{NAMES[s] || s}</b>
+                    <small>{s}</small>
+                  </span>
                 </span>
                 <span className="mkt-box">
                   <small>מכור</small>
