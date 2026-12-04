@@ -127,7 +127,8 @@ function PositionModal({ row, onClose, onChanged, onSell }) {
 
   return (
     <div className="overlay" onClick={onClose}>
-      <div className="trade-panel" onClick={(e) => e.stopPropagation()}>
+      <div className="pos-modal" onClick={(e) => e.stopPropagation()}>
+        <div className="pos-main">
         <header>
           <h3>{row.symbol}</h3>
           <button className="back" onClick={onClose}>סגור</button>
@@ -137,24 +138,6 @@ function PositionModal({ row, onClose, onChanged, onSell }) {
           <div><span>כמות</span><strong>{shares}</strong></div>
           <div><span>מחיר ממוצע</span><strong>{money(row.avg_price)}</strong></div>
           <div><span>מחיר נוכחי</span><strong>{money(price)}</strong></div>
-        </div>
-
-        <div className="pos-summary">
-          <div>
-            <span>הושקע בהתחלה</span>
-            <strong>{money(invested)}</strong>
-          </div>
-          <div>
-            <span>שווי כעת</span>
-            <strong>{money(currentValue)}</strong>
-          </div>
-          <div>
-            <span>רווח/הפסד נטו</span>
-            <strong className={netPnl >= 0 ? 'pos' : 'neg'}>
-              {netPnl >= 0 ? '+' : ''}
-              {money(netPnl)} ({netPct.toFixed(2)}%)
-            </strong>
-          </div>
         </div>
 
         {chartReady && <PositionChart bars={bars} avgPrice={Number(row.avg_price)} />}
@@ -176,6 +159,26 @@ function PositionModal({ row, onClose, onChanged, onSell }) {
             {busy ? 'שומר...' : 'שמור יעדים'}
           </button>
         </div>
+        </div>
+        <aside className="pos-side">
+          <h4>סיכום פוזיציה</h4>
+          <div className="pos-stat">
+            <span>הושקע בהתחלה</span>
+            <strong>{money(invested)}</strong>
+          </div>
+          <div className="pos-stat">
+            <span>שווי כעת</span>
+            <strong>{money(currentValue)}</strong>
+          </div>
+          <div className="pos-stat">
+            <span>רווח/הפסד נטו</span>
+            <strong className={netPnl >= 0 ? 'pos' : 'neg'}>
+              {netPnl >= 0 ? '+' : ''}
+              {money(netPnl)}
+            </strong>
+            <small className={netPnl >= 0 ? 'pos' : 'neg'}>{netPct.toFixed(2)}%</small>
+          </div>
+        </aside>
       </div>
     </div>
   );

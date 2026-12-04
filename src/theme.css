@@ -1185,3 +1185,60 @@ select {
     grid-template-columns: 1fr;
   }
 }
+
+/* ===== חלון החזקה: טור ראשי וסיכום בצד, מחוברים בכרטיס אחד ===== */
+.pos-modal {
+  background: #ffffff;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  width: 100%;
+  max-width: 760px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 230px;
+  overflow: hidden;
+}
+.pos-main {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.pos-side {
+  background: var(--soft);
+  border-inline-start: 1px solid var(--line);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.pos-side h4 {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text);
+}
+.pos-stat span {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.pos-stat strong {
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+.pos-stat small {
+  display: block;
+  font-size: 13px;
+  margin-top: 2px;
+}
+@media (max-width: 700px) {
+  .pos-modal {
+    grid-template-columns: 1fr;
+    max-width: 420px;
+  }
+  .pos-side {
+    border-inline-start: none;
+    border-top: 1px solid var(--line);
+  }
+}
