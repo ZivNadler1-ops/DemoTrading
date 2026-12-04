@@ -472,9 +472,6 @@ export default function StockPage({ symbol, quote, userId, onBack, onTraded }) {
 
         <aside className="stock-side">
           <div className="chat-card">
-            <button className="ico-btn side-ico" onClick={toggleCompact} aria-label="הגדל">
-              {ICON_EXPAND}
-            </button>
             <StockChat key={symbol} symbol={symbol} quote={quote} />
           </div>
         </aside>

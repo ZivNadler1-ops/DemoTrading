@@ -1107,3 +1107,41 @@ select {
     display: none !important;
   }
 }
+
+/* ===== תיקון סופי לעמוד מניה ===== */
+/* כפתור מסחר תמיד נראה, בשמאל השורה של השם */
+.stock-head .head-trade {
+  display: inline-flex !important;
+  margin-inline-start: auto !important;
+}
+/* התפריטים נפתחים כלפי פנים הכרטיס, לא החוצה */
+.dd-menu {
+  right: 0 !important;
+  left: auto !important;
+}
+/* תצוגה קטנה: הבוט באותו גובה של הגרף, בלי הערה מתחת */
+.is-compact .stock-grid {
+  align-items: stretch !important;
+}
+.is-compact .stock-main .note {
+  display: none;
+}
+.is-compact .stock-side {
+  height: 100%;
+}
+.is-compact .chat-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.is-compact .chat-card .panel.chat {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+.is-compact .chat-card .chat-log {
+  flex: 1;
+  height: auto !important;
+  min-height: 0;
+}
