@@ -1145,3 +1145,10 @@ select {
   height: auto !important;
   min-height: 0;
 }
+
+/* כפתור הגדלה/הקטנה: בשורת הכלים של הגרף, בצד השמאלי */
+.chart-card .chart-bar .chart-ico {
+  position: static !important;
+  margin-inline-start: auto !important;
+  z-index: auto;
+}

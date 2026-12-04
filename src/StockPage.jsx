@@ -296,6 +296,8 @@ export default function StockPage({ symbol, quote, userId, onBack, onTraded }) {
 
     const resize = () => chart.applyOptions({ width: chartRef.current.clientWidth });
     window.addEventListener('resize', resize);
+    const ro = new ResizeObserver(() => chart.applyOptions({ width: chartRef.current.clientWidth }));
+    ro.observe(chartRef.current);
 
     setLoading(true);
     fetch(`/api/candles?symbol=${symbol}&tf=${tf}&days=${effDays}`)
@@ -345,6 +347,7 @@ export default function StockPage({ symbol, quote, userId, onBack, onTraded }) {
     return () => {
       cancelled = true;
       window.removeEventListener('resize', resize);
+      ro.disconnect();
       chart.remove();
       chartObj.current = null;
       seriesRef.current = null;
@@ -454,12 +457,12 @@ export default function StockPage({ symbol, quote, userId, onBack, onTraded }) {
                 openKey={openDd}
                 setOpenKey={setOpenDd}
               />
-            </div>
-
-            <div className="chart-wrap">
               <button className="ico-btn chart-ico" onClick={toggleCompact} aria-label="הקטן או הגדל">
                 {compact ? ICON_EXPAND : ICON_SHRINK}
               </button>
+            </div>
+
+            <div className="chart-wrap">
               {loading && <p className="note">טוען נתונים...</p>}
               <div ref={chartRef} dir="ltr" className="chart" />
             </div>
