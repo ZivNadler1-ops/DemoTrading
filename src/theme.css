@@ -1152,3 +1152,36 @@ select {
   margin-inline-start: auto !important;
   z-index: auto;
 }
+
+/* ===== חלון החזקה: סיכום פוזיציה ומכירה ===== */
+.pos-summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  background: var(--soft);
+  border-radius: 12px;
+  padding: 12px;
+}
+.pos-summary span {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.pos-summary strong {
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.trade-panel .row-btns {
+  grid-template-columns: 1fr 2fr;
+}
+.trade-panel .row-btns button.ghost {
+  background: #ffffff !important;
+  color: var(--down) !important;
+  border: 1px solid var(--down) !important;
+}
+@media (max-width: 700px) {
+  .pos-summary {
+    grid-template-columns: 1fr;
+  }
+}

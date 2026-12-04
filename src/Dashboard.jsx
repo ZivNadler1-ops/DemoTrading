@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from './lib/supabase';
+import TradePanel from './TradePanel';
 
 const START = 300000;
 
@@ -22,7 +23,7 @@ function PositionChart({ bars, avgPrice }) {
   const points = closes.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
   const last = closes[closes.length - 1];
   const pct = ((last - avgPrice) / avgPrice) * 100;
-  const color = last >= avgPrice ? '#22c55e' : '#ef4444';
+  const color = last >= avgPrice ? '#16a34a' : '#e0433a';
   const avgY = y(avgPrice).toFixed(1);
 
   return (
@@ -46,7 +47,7 @@ function PositionChart({ bars, avgPrice }) {
   );
 }
 
-function PositionModal({ row, onClose, onChanged }) {
+function PositionModal({ row, onClose, onChanged, onSell }) {
   const [stop, setStop] = useState(row.stop_loss ?? '');
   const [take, setTake] = useState(row.take_profit ?? '');
   const [bars, setBars] = useState([]);
@@ -54,6 +55,13 @@ function PositionModal({ row, onClose, onChanged }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const price = Number(row.price);
+
+  // נתוני הפוזיציה: כמה הושקע בהתחלה, מה השווי עכשיו, והרווח או ההפסד נטו
+  const shares = Number(row.shares);
+  const invested = shares * Number(row.avg_price);
+  const currentValue = shares * price;
+  const netPnl = currentValue - invested;
+  const netPct = invested > 0 ? (netPnl / invested) * 100 : 0;
 
   useEffect(() => {
     let cancelled = false;
@@ -126,14 +134,25 @@ function PositionModal({ row, onClose, onChanged }) {
         </header>
 
         <div className="info">
-          <div><span>כמות</span><strong>{Number(row.shares)}</strong></div>
+          <div><span>כמות</span><strong>{shares}</strong></div>
           <div><span>מחיר ממוצע</span><strong>{money(row.avg_price)}</strong></div>
           <div><span>מחיר נוכחי</span><strong>{money(price)}</strong></div>
+        </div>
+
+        <div className="pos-summary">
           <div>
-            <span>רווח/הפסד</span>
-            <strong className={row.pnl >= 0 ? 'pos' : 'neg'}>
-              {row.pnl >= 0 ? '+' : ''}
-              {money(row.pnl)}
+            <span>הושקע בהתחלה</span>
+            <strong>{money(invested)}</strong>
+          </div>
+          <div>
+            <span>שווי כעת</span>
+            <strong>{money(currentValue)}</strong>
+          </div>
+          <div>
+            <span>רווח/הפסד נטו</span>
+            <strong className={netPnl >= 0 ? 'pos' : 'neg'}>
+              {netPnl >= 0 ? '+' : ''}
+              {money(netPnl)} ({netPct.toFixed(2)}%)
             </strong>
           </div>
         </div>
@@ -151,9 +170,12 @@ function PositionModal({ row, onClose, onChanged }) {
 
         {error && <p className="error">{error}</p>}
 
-        <button className="submit" onClick={save} disabled={busy}>
-          {busy ? 'שומר...' : 'שמור יעדים'}
-        </button>
+        <div className="row-btns">
+          <button className="ghost" onClick={onSell}>מכור</button>
+          <button onClick={save} disabled={busy}>
+            {busy ? 'שומר...' : 'שמור יעדים'}
+          </button>
+        </div>
       </div>
     </div>
   );
@@ -165,6 +187,7 @@ export default function Dashboard({ quotes, userId }) {
   const [loaded, setLoaded] = useState(false);
   const [err, setErr] = useState('');
   const [editing, setEditing] = useState(null);
+  const [selling, setSelling] = useState(null);
 
   const load = useCallback(async () => {
     const { data: acc, error: e1 } = await supabase
@@ -263,7 +286,7 @@ export default function Dashboard({ quotes, userId }) {
             </table>
           </div>
         )}
-        <p className="note">לחץ על החזקה כדי לראות את הגרף ולערוך סטופ-לוס וטייק-פרופיט.</p>
+        <p className="note">לחץ על החזקה כדי לראות את הגרף, לערוך סטופ-לוס וטייק-פרופיט, ולמכור.</p>
       </section>
 
       {editing && (
@@ -272,6 +295,24 @@ export default function Dashboard({ quotes, userId }) {
           onClose={() => setEditing(null)}
           onChanged={() => {
             setEditing(null);
+            load();
+          }}
+          onSell={() => {
+            setSelling(editing);
+            setEditing(null);
+          }}
+        />
+      )}
+
+      {selling && (
+        <TradePanel
+          symbol={selling.symbol}
+          name={selling.symbol}
+          quote={quotes[selling.symbol]}
+          userId={userId}
+          onClose={() => setSelling(null)}
+          onTraded={() => {
+            setSelling(null);
             load();
           }}
         />
