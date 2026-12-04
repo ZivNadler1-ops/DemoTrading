@@ -146,9 +146,8 @@ export default function Market({ quotes, onOpen }) {
           />
           <div className="mkt-thead">
             <span>מכשיר</span>
-            <span>מכירה</span>
-            <span>קנייה</span>
             <span>שינוי</span>
+            <span />
           </div>
 
           {rows.length === 0 && <p className="note mkt-empty">לא נמצאו מניות</p>}
@@ -164,16 +163,19 @@ export default function Market({ quotes, onOpen }) {
                     <small>{s}</small>
                   </span>
                 </span>
-                <span className="mkt-box">
-                  <small>מכור</small>
-                  <strong>{x ? '$' + x.price.toFixed(2) : '—'}</strong>
-                </span>
-                <span className="mkt-box">
-                  <small>קנה</small>
-                  <strong>{x ? '$' + x.price.toFixed(2) : '—'}</strong>
-                </span>
                 <span className={'mkt-chg ' + (x && x.changePct >= 0 ? 'pos' : 'neg')}>
                   {x ? pctText(x.changePct) : '—'}
+                </span>
+                <span className="mkt-trade-cell">
+                  <button
+                    className="mkt-trade"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onOpen(s);
+                    }}
+                  >
+                    מסחר
+                  </button>
                 </span>
               </div>
             );

@@ -2279,3 +2279,23 @@ select {
 .ph-reason.buy {
   color: var(--muted);
 }
+
+/* ===== שוק: כפתור מסחר אחד וצד שינוי ===== */
+.mkt-trade-cell {
+  display: flex;
+  justify-content: flex-end;
+}
+.mkt-trade {
+  background: #1d5fd6 !important;
+  color: #ffffff !important;
+  border: none !important;
+  border-radius: 10px;
+  padding: 8px 18px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.mkt-chg {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
