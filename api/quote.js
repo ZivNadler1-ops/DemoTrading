@@ -1,4 +1,4 @@
-// מחירים לכל המניות בקריאה אחת ל-Alpaca (snapshots), במקום קריאה נפרדת לכל מניה
+// מחירים רשמיים (כולל כל הבורסות) מ-Finnhub, אותן 60 מניות כמו קודם
 export const SYMBOLS = [
   'AAPL', 'MSFT', 'NVDA', 'GOOGL', 'META', 'AVGO', 'AMD', 'MU', 'INTC', 'ORCL',
   'CRM', 'ADBE', 'NOW', 'INTU', 'IBM', 'CSCO', 'QCOM', 'TXN', 'AMAT', 'LRCX',
@@ -8,27 +8,22 @@ export const SYMBOLS = [
   'ABT', 'BMY', 'STRL', 'CAT', 'GE', 'URI', 'ETN', 'VMC', 'PWR', 'FIX',
 ];
 
-const CACHE_MS = 15000;
-const CHUNK = 100;
+// שמירה בזיכרון של השרת: כדי לא לחרוג ממכסת הבקשות של Finnhub (60 בדקה בחינם)
+const CACHE_MS = 60000;
+const BATCH = 15;
 
 let cache = { time: 0, data: null };
 
-async function fetchChunk(symbols) {
-  const url =
-    `https://data.alpaca.markets/v2/stocks/snapshots?symbols=${symbols.join(',')}&feed=iex`;
-  const r = await fetch(url, {
-    headers: {
-      'APCA-API-KEY-ID': process.env.ALPACA_KEY_ID,
-      'APCA-API-SECRET-KEY': process.env.ALPACA_SECRET,
-    },
-  });
-  if (!r.ok) throw new Error(`alpaca ${r.status}`);
+async function fetchQuote(symbol) {
+  const url = `https://finnhub.io/api/v1/quote?symbol=${symbol}&token=${process.env.FINNHUB_KEY}`;
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(`finnhub ${r.status}`);
   return r.json();
 }
 
 export default async function handler(req, res) {
-  if (!process.env.ALPACA_KEY_ID || !process.env.ALPACA_SECRET) {
-    return res.status(500).json({ error: 'ALPACA keys are missing' });
+  if (!process.env.FINNHUB_KEY) {
+    return res.status(500).json({ error: 'FINNHUB_KEY is missing' });
   }
 
   if (cache.data && Date.now() - cache.time < CACHE_MS) {
@@ -36,30 +31,28 @@ export default async function handler(req, res) {
   }
 
   try {
-    const snapshot = {};
-    for (let i = 0; i < SYMBOLS.length; i += CHUNK) {
-      const part = await fetchChunk(SYMBOLS.slice(i, i + CHUNK));
-      Object.assign(snapshot, part);
+    const results = [];
+    for (let i = 0; i < SYMBOLS.length; i += BATCH) {
+      const part = SYMBOLS.slice(i, i + BATCH);
+      const quotes = await Promise.all(part.map(fetchQuote));
+      part.forEach((symbol, j) => {
+        const q = quotes[j] || {};
+        const price = q.c || q.pc || null;
+        results.push({
+          symbol,
+          price,
+          change: q.d ?? null,
+          changePct: q.dp ?? null,
+          time: q.t || null,
+        });
+      });
     }
-
-    const results = SYMBOLS.map((symbol) => {
-      const s = snapshot[symbol] || {};
-      const prev = s.prevDailyBar?.c;
-      const price = s.latestTrade?.p ?? s.dailyBar?.c ?? null;
-      const change = price != null && prev ? price - prev : null;
-      const changePct = change != null ? (change / prev) * 100 : null;
-      return {
-        symbol,
-        price,
-        change,
-        changePct,
-        time: s.latestTrade?.t ? Math.floor(new Date(s.latestTrade.t).getTime() / 1000) : null,
-      };
-    });
 
     cache = { time: Date.now(), data: results };
     res.status(200).json(results);
   } catch (err) {
+    // אם יש נתונים ישנים, עדיף להציג אותם מאשר לשבור את העמוד
+    if (cache.data) return res.status(200).json(cache.data);
     res.status(500).json({ error: 'Failed to fetch quotes' });
   }
 }
