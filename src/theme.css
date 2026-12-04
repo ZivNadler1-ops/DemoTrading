@@ -2274,3 +2274,8 @@ select {
 .ph-group .ph-row:first-of-type {
   border-top: none;
 }
+
+/* ===== היסטוריה: סיבת קנייה בצבע רגיל, בלי כחול ===== */
+.ph-reason.buy {
+  color: var(--muted);
+}

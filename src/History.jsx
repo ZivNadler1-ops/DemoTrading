@@ -259,7 +259,7 @@ export default function History({ userId }) {
                       <b>{g.symbol}</b> · {NAMES[g.symbol] || g.symbol}
                     </span>
                     <small className={g.closedAt ? '' : 'ph-open'}>
-                      {g.closedAt ? 'פוזיציה סגורה' : `פוזיציה פתוחה · ${g.shares} מניות`} · נפתחה {dateOnly(g.openAt)}
+                      {g.closedAt ? 'פוזיציה סגורה' : `פוזיציה פתוחה · ${g.shares} מניות · נפתחה ${dateOnly(g.openAt)}`}
                     </small>
                   </div>
 
@@ -382,7 +382,6 @@ export default function History({ userId }) {
                 </section>
                 <section className="ph-card">
                   <h4>פרטים נוספים</h4>
-                  <Line label="זמן פתיחה" value={dateTime(selected.openAt)} />
                   <Line label="זמן סגירה" value={dateTime(selected.closeAt)} />
                   <Line label="סיבת סגירה" value={REASON_LABEL[selected.reason]} />
                   <Line label="סוג סגירה" value={selected.full ? 'סגירה מלאה' : 'סגירה חלקית'} />
