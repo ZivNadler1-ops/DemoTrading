@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import gsap from 'gsap';
+import Anim from './Anim';
 import { supabase } from './lib/supabase';
 import { Logo, NAMES } from './Market';
 
@@ -152,7 +152,7 @@ export default function History({ userId }) {
   const [err, setErr] = useState('');
   const [tab, setTab] = useState('all');
   const [selectedKey, setSelectedKey] = useState(null);
-  const panelRef = useRef(null);
+  const [lastSel, setLastSel] = useState(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -199,15 +199,10 @@ export default function History({ userId }) {
     return null;
   }, [groups, selectedKey]);
 
-  // פאנל הפירוט גולש מהצד בכל פעם שפותחים שורה
+  // שומרים את הפריט האחרון, כדי שהפאנל יישאר מלא בזמן שהוא יוצא
   useEffect(() => {
-    if (!selected || !panelRef.current) return;
-    gsap.fromTo(
-      panelRef.current,
-      { x: -60, opacity: 0 },
-      { x: 0, opacity: 1, duration: 0.45, ease: 'power3.out', clearProps: 'transform' },
-    );
-  }, [selected?.key]);
+    if (selected) setLastSel(selected);
+  }, [selected]);
 
   function switchTab(next) {
     setTab(next);
@@ -329,46 +324,55 @@ export default function History({ userId }) {
           )}
         </div>
 
-        {selected && (
-          <aside className="ph-panel" ref={panelRef}>
+        <Anim
+          show={!!selected}
+          as="aside"
+          className="ph-panel"
+          from={{ opacity: 0, x: -60 }}
+          to={{ opacity: 1, x: 0 }}
+          out={{ opacity: 0, x: -60 }}
+        >
+          {(selected || lastSel) && (() => {
+            const view = selected || lastSel;
+            return (<>
             <div className="ph-panel-top">
-              <span>{selected.type === 'buy' ? 'פרטי קנייה' : 'פרטי פוזיציה סגורה'}</span>
+              <span>{view.type === 'buy' ? 'פרטי קנייה' : 'פרטי פוזיציה סגורה'}</span>
               <button onClick={() => setSelectedKey(null)} aria-label="סגור">×</button>
             </div>
 
             <div className="ph-panel-head">
-              <Logo symbol={selected.symbol} size={48} />
+              <Logo symbol={view.symbol} size={48} />
               <div>
-                <h3>{selected.symbol}</h3>
+                <h3>{view.symbol}</h3>
                 <small>
-                  {NAMES[selected.symbol] || selected.symbol} · {selected.type === 'buy' ? 'קנייה' : 'סגירה'}
+                  {NAMES[view.symbol] || view.symbol} · {view.type === 'buy' ? 'קנייה' : 'סגירה'}
                 </small>
               </div>
             </div>
 
-            {selected.type === 'buy' ? (
+            {view.type === 'buy' ? (
               <>
                 <div className="ph-kpis">
                   <div>
                     <span>סכום העסקה</span>
-                    <strong>{money(selected.total)}</strong>
+                    <strong>{money(view.total)}</strong>
                   </div>
                   <div>
                     <span>מחיר ביצוע</span>
-                    <strong>{money(selected.price)}</strong>
+                    <strong>{money(view.price)}</strong>
                   </div>
                 </div>
                 <section className="ph-card">
                   <h4>שערים וערכים</h4>
-                  <Line label="כמות" value={`${selected.shares} מניות`} />
-                  <Line label="מחיר ביצוע" value={money(selected.price)} />
-                  <Line label="סכום העסקה" value={money(selected.total)} />
+                  <Line label="כמות" value={`${view.shares} מניות`} />
+                  <Line label="מחיר ביצוע" value={money(view.price)} />
+                  <Line label="סכום העסקה" value={money(view.total)} />
                 </section>
                 <section className="ph-card">
                   <h4>פרטים נוספים</h4>
-                  <Line label="זמן ביצוע" value={dateTime(selected.at)} />
-                  <Line label="סוג קנייה" value={selected.opening ? 'פתיחת פוזיציה' : 'הוספה לפוזיציה'} />
-                  <Line label="מזהה עסקה" value={String(selected.raw.id ?? '—')} />
+                  <Line label="זמן ביצוע" value={dateTime(view.at)} />
+                  <Line label="סוג קנייה" value={view.opening ? 'פתיחת פוזיציה' : 'הוספה לפוזיציה'} />
+                  <Line label="מזהה עסקה" value={String(view.raw.id ?? '—')} />
                 </section>
               </>
             ) : (
@@ -376,35 +380,36 @@ export default function History({ userId }) {
                 <div className="ph-kpis">
                   <div>
                     <span>רווח / הפסד נטו</span>
-                    <strong className={selected.pnl >= 0 ? 'pos' : 'neg'}>
-                      {selected.pnl >= 0 ? '+' : ''}
-                      {money(selected.pnl)}
+                    <strong className={view.pnl >= 0 ? 'pos' : 'neg'}>
+                      {view.pnl >= 0 ? '+' : ''}
+                      {money(view.pnl)}
                     </strong>
                   </div>
                   <div>
                     <span>אחוז שינוי</span>
-                    <strong className={selected.pct >= 0 ? 'pos' : 'neg'}>{pctText(selected.pct)}</strong>
+                    <strong className={view.pct >= 0 ? 'pos' : 'neg'}>{pctText(view.pct)}</strong>
                   </div>
                 </div>
                 <section className="ph-card">
                   <h4>שערים וערכים</h4>
-                  <Line label="כמות" value={`${selected.shares} מניות`} />
-                  <Line label="שער פתיחה" value={money(selected.avg)} />
-                  <Line label="שער סגירה" value={money(selected.close)} />
-                  <Line label="שווי בפתיחה" value={money(selected.openValue)} />
-                  <Line label="שווי בסגירה" value={money(selected.value)} />
+                  <Line label="כמות" value={`${view.shares} מניות`} />
+                  <Line label="שער פתיחה" value={money(view.avg)} />
+                  <Line label="שער סגירה" value={money(view.close)} />
+                  <Line label="שווי בפתיחה" value={money(view.openValue)} />
+                  <Line label="שווי בסגירה" value={money(view.value)} />
                 </section>
                 <section className="ph-card">
                   <h4>פרטים נוספים</h4>
-                  <Line label="זמן סגירה" value={dateTime(selected.closeAt)} />
-                  <Line label="סיבת סגירה" value={REASON_LABEL[selected.reason]} />
-                  <Line label="סוג סגירה" value={selected.full ? 'סגירה מלאה' : 'סגירה חלקית'} />
-                  <Line label="מזהה עסקה" value={String(selected.raw.id ?? '—')} />
+                  <Line label="זמן סגירה" value={dateTime(view.closeAt)} />
+                  <Line label="סיבת סגירה" value={REASON_LABEL[view.reason]} />
+                  <Line label="סוג סגירה" value={view.full ? 'סגירה מלאה' : 'סגירה חלקית'} />
+                  <Line label="מזהה עסקה" value={String(view.raw.id ?? '—')} />
                 </section>
               </>
             )}
-          </aside>
-        )}
+            </>);
+          })()}
+        </Anim>
       </div>
     </div>
   );

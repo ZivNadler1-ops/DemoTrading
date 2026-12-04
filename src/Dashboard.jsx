@@ -71,6 +71,13 @@ function PositionModal({ row, onClose, onChanged }) {
   const [tradeBusy, setTradeBusy] = useState(false);
   const modalRef = useRef(null);
 
+  // סגירה עם אנימציה: החלון יוצא ואז נסגר
+  function close() {
+    const m = modalRef.current;
+    if (!m) return onClose();
+    gsap.to(m, { opacity: 0, y: 24, scale: 0.97, duration: 0.2, ease: 'power2.in', onComplete: onClose });
+  }
+
   // החלון נכנס בחלקה ובגלילה קלה
   useEffect(() => {
     if (!modalRef.current) return;
@@ -217,12 +224,12 @@ function PositionModal({ row, onClose, onChanged }) {
   }
 
   return (
-    <div className="overlay" onClick={onClose}>
+    <div className="overlay" onClick={close}>
       <div className="pm-modal" ref={modalRef} onClick={(e) => e.stopPropagation()}>
         <div className="pm-main">
           <div className="pm-head">
             <h3>{row.symbol}</h3>
-            <button className="pm-close" onClick={onClose}>סגור</button>
+            <button className="pm-close" onClick={close}>סגור</button>
           </div>
 
           <div className="pm-info">

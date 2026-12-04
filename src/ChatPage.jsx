@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
 import { loadMessages, sendQuestion } from './lib/chat.js';
 import { loadPins, setPin } from './lib/pins.js';
 
@@ -59,6 +60,29 @@ export default function ChatPage({ quotes = {} }) {
   const [query, setQuery] = useState('');
   const [busy, setBusy] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const sideRef = useRef(null);
+  const sideFirst = useRef(true);
+
+  // תפריט הצ'אטים בנייד: נכנס ויוצא בהדהוי (רק במסך צר, כדי לא לפגוע במסך רחב)
+  useEffect(() => {
+    if (sideFirst.current) {
+      sideFirst.current = false;
+      return;
+    }
+    const el = sideRef.current;
+    if (!el || !window.matchMedia('(max-width: 760px)').matches) return;
+    if (menuOpen) {
+      gsap.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: 'power2.out', overwrite: true });
+    } else {
+      gsap.to(el, {
+        opacity: 0,
+        duration: 0.22,
+        ease: 'power2.in',
+        overwrite: true,
+        onComplete: () => gsap.set(el, { clearProps: 'opacity' }),
+      });
+    }
+  }, [menuOpen]);
   const logRef = useRef(null);
 
   const current = ALL.find((c) => c.key === active) || GENERAL;
@@ -161,7 +185,7 @@ export default function ChatPage({ quotes = {} }) {
 
   return (
     <div className={'chat-page' + (menuOpen ? ' menu-open' : '')}>
-      <aside className={'chat-side' + (menuOpen ? ' open' : '')} data-lenis-prevent>
+      <aside ref={sideRef} className={'chat-side' + (menuOpen ? ' open' : '')} data-lenis-prevent>
         <div className="chat-side-top">
           <input
             className="chat-search"

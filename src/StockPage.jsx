@@ -3,6 +3,8 @@ import { createChart, CandlestickSeries, BarSeries, LineSeries, AreaSeries } fro
 import TradePanel from './TradePanel';
 import { NAMES, Logo } from './Market';
 import StockChat from './StockChat';
+import Anim from './Anim';
+import gsap from 'gsap';
 import { supabase } from './lib/supabase';
 
 const TF_OPTIONS = [
@@ -153,8 +155,13 @@ function Dropdown({ label, current, options, onChange, openKey, setOpenKey }) {
       <button className="dd-btn" onClick={() => setOpenKey(open ? null : label)}>
         {currentLabel} ▾
       </button>
-      {open && (
-        <div className="dd-menu">
+      <Anim
+        show={open}
+        className="dd-menu"
+        from={{ opacity: 0, y: -8, scale: 0.97 }}
+        to={{ opacity: 1, y: 0, scale: 1 }}
+        out={{ opacity: 0, y: -8, scale: 0.97 }}
+      >
           <div className="dd-title">{label}</div>
           {options.map((o) => (
             <button
@@ -171,8 +178,7 @@ function Dropdown({ label, current, options, onChange, openKey, setOpenKey }) {
               {o.label}
             </button>
           ))}
-        </div>
-      )}
+      </Anim>
     </div>
   );
 }
@@ -198,6 +204,34 @@ export default function StockPage({ symbol, quote, userId, onBack, onTraded }) {
   });
 
   const [openDd, setOpenDd] = useState(null);
+  const gridRef = useRef(null);
+  const compactFirst = useRef(true);
+
+  // הגרף והבוט מתכווצים או מתרחבים בהדהוי, גם בהגדלה וגם בהקטנה
+  useEffect(() => {
+    if (compactFirst.current) {
+      compactFirst.current = false;
+      return;
+    }
+    const grid = gridRef.current;
+    if (!grid) return;
+    const chart = grid.querySelector('.chart-card');
+    const side = grid.querySelector('.stock-side');
+    if (chart) {
+      gsap.fromTo(
+        chart,
+        { opacity: 0.45, scale: 0.97 },
+        { opacity: 1, scale: 1, duration: 0.5, ease: 'power3.out', clearProps: 'transform' },
+      );
+    }
+    if (side) {
+      gsap.fromTo(
+        side,
+        { opacity: 0.45, x: -28 },
+        { opacity: 1, x: 0, duration: 0.5, ease: 'power3.out', clearProps: 'transform' },
+      );
+    }
+  }, [compact]);
 
   function toggleCompact() {
     setCompact((v) => {
@@ -429,7 +463,7 @@ export default function StockPage({ symbol, quote, userId, onBack, onTraded }) {
         <button className="trade-btn head-trade" onClick={() => setTradeOpen(true)}>מסחר</button>
       </div>
 
-      <div className="stock-grid">
+      <div className="stock-grid" ref={gridRef}>
         <div className="stock-main">
           <div className="chart-card">
             <div className="chart-bar">
@@ -480,7 +514,7 @@ export default function StockPage({ symbol, quote, userId, onBack, onTraded }) {
         </aside>
       </div>
 
-      {tradeOpen && (
+      <Anim show={tradeOpen} from={{ opacity: 0, y: 24 }} to={{ opacity: 1, y: 0 }} out={{ opacity: 0, y: 24 }}>
         <TradePanel
           symbol={symbol}
           name={NAMES[symbol] || symbol}
@@ -489,7 +523,7 @@ export default function StockPage({ symbol, quote, userId, onBack, onTraded }) {
           onClose={() => setTradeOpen(false)}
           onTraded={onTraded}
         />
-      )}
+      </Anim>
     </div>
   );
 }

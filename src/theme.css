@@ -2342,3 +2342,8 @@ select {
     opacity: 1;
   }
 }
+
+/* ===== אנימציה: תפריטים נפתחים וסגורים ===== */
+.dd-menu {
+  transform-origin: top center;
+}
