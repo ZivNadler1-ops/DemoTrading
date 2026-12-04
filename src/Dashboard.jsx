@@ -387,7 +387,6 @@ export default function Dashboard({ quotes, userId }) {
   const [loaded, setLoaded] = useState(false);
   const [err, setErr] = useState('');
   const [editing, setEditing] = useState(null);
-  const [trades, setTrades] = useState([]);
 
   const load = useCallback(async () => {
     const { data: acc, error: e1 } = await supabase
@@ -404,13 +403,6 @@ export default function Dashboard({ quotes, userId }) {
     if (e1 || e2) setErr('לא הצלחנו לטעון את הנתונים');
     setCash(acc ? Number(acc.cash) : null);
     setHoldings(hold || []);
-    const { data: tr } = await supabase
-      .from('trades')
-      .select('*')
-      .eq('user_id', userId)
-      .order('created_at', { ascending: false })
-      .limit(200);
-    setTrades(tr || []);
     setLoaded(true);
   }, [userId]);
 
@@ -494,49 +486,6 @@ export default function Dashboard({ quotes, userId }) {
           </div>
         )}
         <p className="note">לחץ על החזקה כדי לראות את הגרף, לערוך סטופ-לוס וטייק-פרופיט, ולמכור.</p>
-      </section>
-
-      <section className="panel">
-        <h2>היסטוריית עסקאות</h2>
-        {trades.length === 0 ? (
-          <p className="note">אין עסקאות עדיין. כל קנייה ומכירה תופיע כאן.</p>
-        ) : (
-          <div className="table-wrap">
-            <table className="table">
-              <thead>
-                <tr>
-                  <th>תאריך</th>
-                  <th>מניה</th>
-                  <th>סוג</th>
-                  <th>כמות</th>
-                  <th>מחיר</th>
-                  <th>סכום</th>
-                </tr>
-              </thead>
-              <tbody>
-                {trades.map((t) => {
-                  const sh = Number(t.shares ?? t.qty ?? 0);
-                  const pr = Number(t.price ?? 0);
-                  const tot = Number(t.total ?? t.amount ?? sh * pr);
-                  return (
-                    <tr key={t.id ?? t.created_at}>
-                      <td>{dateTime(t.created_at)}</td>
-                      <td>{t.symbol}</td>
-                      <td>
-                        <em className={'pm-badge ' + (t.side === 'buy' ? 'buy' : 'sell')}>
-                          {t.side === 'buy' ? 'קנייה' : 'מכירה'}
-                        </em>
-                      </td>
-                      <td>{sh}</td>
-                      <td>{money(pr)}</td>
-                      <td>{money(tot)}</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
       </section>
 
       {editing && (

@@ -5,6 +5,7 @@ import Dashboard from './Dashboard';
 import Market, { isMarketOpen } from './Market';
 import StockPage from './StockPage';
 import ChatPage from './ChatPage';
+import History from './History';
 import { supabase } from './lib/supabase';
 import './index.css';
 
@@ -25,6 +26,12 @@ const ICONS = {
     <>
       <polyline points="3 17 9 11 13 15 21 7" />
       <polyline points="15 7 21 7 21 13" />
+    </>
+  ),
+  hist: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <polyline points="12 7 12 12 15 14" />
     </>
   ),
   chat: <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" />,
@@ -241,6 +248,10 @@ export default function App() {
           <NavIcon name="dash" />
           לוח בקרה
         </button>
+        <button className={tab === 'history' ? 'navbtn active' : 'navbtn'} onClick={() => setTab('history')}>
+          <NavIcon name="hist" />
+          היסטוריה
+        </button>
         <button className={marketActive ? 'navbtn active' : 'navbtn'} onClick={() => setTab('market')}>
           <NavIcon name="market" />
           שוק
@@ -260,6 +271,8 @@ export default function App() {
       {tab === 'dashboard' && (
         <Dashboard key={refreshKey} quotes={quotes} userId={session.user.id} />
       )}
+
+      {tab === 'history' && <History userId={session.user.id} />}
 
       {tab === 'market' && <Market quotes={quotes} onOpen={openStock} />}
 

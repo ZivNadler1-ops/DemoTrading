@@ -1747,3 +1747,164 @@ select {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* ===== עמוד היסטוריה ===== */
+.hist {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.hist-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.hist-top h1 {
+  margin: 0;
+  font-size: 24px;
+}
+.hist-filters {
+  display: flex;
+  gap: 8px;
+}
+.hist-chip {
+  background: #ffffff;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  border-radius: 999px;
+  padding: 7px 16px;
+  font-size: 14px;
+  cursor: pointer;
+}
+.hist-chip.on {
+  background: #1d5fd6;
+  border-color: #1d5fd6;
+  color: #ffffff;
+}
+.hist-sum {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+.hist-sum div {
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.hist-sum span {
+  font-size: 13px;
+  color: var(--muted);
+}
+.hist-sum strong {
+  font-size: 20px;
+  color: var(--text);
+}
+.hist-table {
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+}
+.hist-head,
+.hist-row {
+  display: grid;
+  grid-template-columns: 1.3fr 0.8fr 0.8fr 0.6fr 1fr 1fr 40px;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  text-align: right;
+}
+.hist-head {
+  background: var(--soft);
+  font-size: 13px;
+  color: var(--muted);
+  border-bottom: 1px solid var(--border);
+}
+.hist-item {
+  border-bottom: 1px solid var(--border);
+}
+.hist-item:last-child {
+  border-bottom: none;
+}
+.hist-row {
+  width: 100%;
+  background: #ffffff;
+  border: none;
+  color: var(--text);
+  font-size: 14px;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+.hist-row:hover {
+  background: var(--soft);
+}
+.hist-sym {
+  font-weight: 700;
+  color: var(--blue);
+}
+.hist-total {
+  font-weight: 600;
+}
+.hist-arrow {
+  display: flex;
+  justify-content: center;
+  color: var(--muted);
+}
+.hist-chev {
+  transition: transform 0.2s ease;
+  transform: rotate(180deg);
+}
+.hist-chev.open {
+  transform: rotate(270deg);
+}
+.hist-details {
+  background: var(--soft);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  padding: 16px;
+}
+.hist-details div {
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.hist-details span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.hist-details strong {
+  font-size: 14px;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.hist-id {
+  word-break: break-all;
+  font-size: 12px !important;
+}
+@media (max-width: 760px) {
+  .hist-head {
+    display: none;
+  }
+  .hist-row {
+    grid-template-columns: 1fr 1fr 40px;
+    row-gap: 6px;
+  }
+  .hist-sum {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .hist-details {
+    grid-template-columns: 1fr 1fr;
+  }
+}
